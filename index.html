@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abrother</title>
+<meta name="description" content="Abrother for iPhone: a private journal, reminders from what you write, and what's due. Coming soon to the App Store.">
+<meta name="theme-color" content="#0c0610">
+<meta property="og:title" content="Abrother">
+<meta property="og:description" content="A private journal, reminders from what you write, and what's due. For iPhone.">
+<meta property="og:url" content="https://abrthr.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='34%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23ff9ccf'/%3E%3Cstop offset='1' stop-color='%23401030'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Two parts. Top: the room, a turning mirror ball and the light it throws.
+   Below: the information, in black and white, plain and professional. Geist throughout. */
+:root{--room:#0c0610;--ink:#0a0a0a;--ink2:#4a4a4f;--ink3:#86868b;--line:#e6e6e9;--paper:#fff;--paper2:#f5f5f7;--sans:"Geist",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid #3b82f6;outline-offset:4px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- the room ---------- */
+.hero{position:relative;overflow:hidden;min-height:100svh;display:grid;place-items:center;align-content:center;gap:28px;padding:72px 24px 96px;color:#fff;text-align:center;
+  background:radial-gradient(60% 55% at 50% 40%,#2a0f2c 0%,transparent 70%),radial-gradient(60% 50% at 10% 100%,#1f0b1c,transparent 70%),var(--room)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#specks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.ball{position:relative;width:min(60svh,78vw,560px);aspect-ratio:1}
+.ball::before{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:100vh;background:linear-gradient(transparent,rgb(201 185 214/.5))}
+.ball::after{content:"";position:absolute;inset:-18%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgb(255 79 168/.22),rgb(155 123 255/.08) 60%,transparent)}
+.ball canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:relative;margin:0;font:600 clamp(40px,5vw,56px)/1 var(--sans);letter-spacing:-.035em}
+.hero p{position:relative;margin:-14px 0 0;font-size:17px;color:#c9b9d6}
+.down{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#a593b6;text-decoration:none;z-index:1}
+.down:hover{color:#fff}
+.down .ico{width:18px;height:18px;animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(4px)}}
+
+/* ---------- the information ---------- */
+.info{background:var(--paper);color:var(--ink)}
+.wrap{width:min(1080px,100% - 48px);margin:0 auto}
+.intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:64px;align-items:end;padding:112px 0 72px;border-bottom:1px solid var(--line)}
+.app{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.app img{width:56px;height:56px;border-radius:13px;box-shadow:0 0 0 1px rgb(0 0 0/.08),0 6px 18px -8px rgb(0 0 0/.35)}
+.app b{display:block;font-size:17px;font-weight:600}
+.app span{display:block;font-size:14px;color:var(--ink3)}
+.intro h2{margin:0;font:650 clamp(36px,4.6vw,56px)/1.04 var(--sans);letter-spacing:-.04em;text-wrap:balance}
+.lede{margin:0;font-size:19px;line-height:1.55;color:var(--ink2);text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:28px}
+.get{display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font:600 15.5px/1 var(--sans);text-decoration:none;transition:background .2s}
+.get .ico{width:18px;height:18px}
+a.get[href]:hover{background:#2a2a2e}
+.req{font-size:14px;color:var(--ink3)}
+
+.spaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0;margin:0;list-style:none;border-bottom:1px solid var(--line)}
+.spaces li{padding:48px 40px 56px 0}
+.spaces li+li{padding-left:40px;border-left:1px solid var(--line)}
+.spaces .ico{width:26px;height:26px;stroke-width:1.5}
+.spaces h3{margin:20px 0 0;font:600 21px/1.2 var(--sans);letter-spacing:-.02em}
+.spaces p{margin:10px 0 0;color:var(--ink2);text-wrap:pretty}
+.spaces ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)}
+.spaces ul li{all:unset;display:flex;gap:10px}
+.spaces ul li::before{content:"";flex:none;width:5px;height:5px;margin-top:9px;border-radius:50%;background:var(--ink)}
+
+.private{margin:72px 0;padding:56px;border-radius:28px;background:var(--ink);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px}
+.private h2{margin:0;font:650 clamp(28px,3.2vw,40px)/1.08 var(--sans);letter-spacing:-.035em;text-wrap:balance}
+.private>div>p{margin:16px 0 0;color:#b8b8be;text-wrap:pretty}
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
+.facts .ico{width:22px;height:22px;stroke-width:1.5;color:#fff}
+.facts b{display:block;margin-top:12px;font-weight:600}
+.facts span{display:block;margin-top:4px;font-size:14.5px;color:#b8b8be}
+
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding:28px 0 40px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink3)}
+footer nav{display:flex;gap:24px}
+footer a{text-decoration:none;color:var(--ink2);cursor:pointer}
+footer a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:900px){
+  .intro{grid-template-columns:minmax(0,1fr);gap:20px;padding:80px 0 56px}
+  .spaces{grid-template-columns:minmax(0,1fr)}
+  .spaces>li,.spaces>li+li{padding:36px 0;border-left:0}
+  .spaces>li+li{border-top:1px solid var(--line)}
+  .private{grid-template-columns:minmax(0,1fr);padding:36px 28px;margin:48px 0;gap:32px}
+}
+@media (max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}.lede{font-size:17px}}
+
+dialog{width:min(28rem,calc(100vw - 32px));padding:28px;border:0;border-radius:22px;background:#fff;color:var(--ink);font:400 15.5px/1.6 var(--sans);box-shadow:0 30px 80px -20px rgb(0 0 0/.45)}
+dialog::backdrop{background:rgb(0 0 0/.45);backdrop-filter:blur(6px)}
+dialog h2{margin:0 0 10px;font:650 22px/1.2 var(--sans);letter-spacing:-.02em}
+dialog p{margin:0 0 10px;color:var(--ink2)}
+dialog button{all:unset;cursor:pointer;margin-top:8px;padding:11px 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600}
+dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10.5a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z"/><path d="M5 17.5a2 2 0 0 1 2-2h10.5"/><path d="M9 8.5h5"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 13v2.5l1.5 1"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M4 4l16 16"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/></symbol>
+      <symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H8M16 4h1.5A2.5 2.5 0 0 1 20 6.5V8M20 16v1.5a2.5 2.5 0 0 1-2.5 2.5H16M8 20H6.5A2.5 2.5 0 0 1 4 17.5V16"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+    </svg>
+
+<header class="hero">
+  <canvas id="specks" aria-hidden="true"></canvas>
+  <div class="ball" aria-hidden="true"><canvas id="ball"></canvas></div>
+  <h1>Abrother</h1>
+  <p>Coming soon to iPhone</p>
+  <a class="down" href="#about"><span>Learn more</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></a>
+</header>
+
+<main class="info" id="about">
+  <div class="wrap">
+    <section class="intro">
+      <div>
+        <div class="app"><img src="data:image/jpeg;base64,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" alt="" width="56" height="56"><div><b>Abrother</b><span>For iPhone</span></div></div>
+        <h2>Stay on top of life, privately.</h2>
+      </div>
+      <div>
+        <p class="lede">Abrother keeps your journal, your plans and what you owe in one place. No account and no tracking. Everything you write stays on your iPhone.</p>
+        <div class="cta"><a class="get" data-get><svg class="ico"><use href="#i-phone"/></svg><span>Coming soon to the App Store</span></a><span class="req">Requires iOS 18.5 or later</span></div>
+      </div>
+    </section>
+
+    <ul class="spaces">
+      <li>
+        <svg class="ico"><use href="#i-book"/></svg>
+        <h3>Daily</h3>
+        <p>A private journal for your thoughts. Daily is never read by AI, not even on your iPhone.</p>
+        <ul><li>Notebooks, sections and subsections</li><li>Voice notes beside your writing</li><li>Protected notes behind Face ID</li></ul>
+      </li>
+      <li>
+        <svg class="ico"><use href="#i-bell"/></svg>
+        <h3>Reminder</h3>
+        <p>Write your plans in plain words. Abrother finds the times in them and reminds you gently.</p>
+        <ul><li>Understood on your iPhone</li><li>Updates on your Lock Screen</li><li>Up Next widget</li></ul>
+      </li>
+      <li>
+        <svg class="ico"><use href="#i-cal"/></svg>
+        <h3>Due</h3>
+        <p>Every bill, subscription and renewal in one list, with a heads-up before each date.</p>
+        <ul><li>Free trials, before they charge</li><li>Yearly renewals, a month ahead</li><li>Money you owe and are owed</li></ul>
+      </li>
+    </ul>
+
+    <section class="private" aria-labelledby="pv-h">
+      <div>
+        <h2 id="pv-h">Private by design.</h2>
+        <p>Your notes are yours. Abrother has no account to create and no server holding what you write.</p>
+      </div>
+      <ul class="facts">
+        <li><svg class="ico"><use href="#i-user"/></svg><b>No account</b><span>Open the app and start writing.</span></li>
+        <li><svg class="ico"><use href="#i-eye"/></svg><b>No tracking</b><span>No ads and no analytics.</span></li>
+        <li><svg class="ico"><use href="#i-face"/></svg><b>Face ID lock</b><span>Or a passcode, with a recovery code.</span></li>
+        <li><svg class="ico"><use href="#i-book"/></svg><b>AI-free journal</b><span>Daily is never read by AI.</span></li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>© 2026 Abrother</span>
+      <nav><a href="#privacy" data-privacy>Privacy</a><span title="Ad maiorem Dei gloriam">A.M.D.G.</span></nav>
+    </footer>
+  </div>
+</main>
+
+<dialog id="privacy" aria-labelledby="pv">
+  <h2 id="pv">Privacy</h2>
+  <p>What you write stays on your iPhone. No account, no tracking, no server holding your notes.</p>
+  <p>Daily is never read by AI. Reminder pages are read by Apple Intelligence on your iPhone, or by Claude if you add your own key.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<script>
+{
+  // Paste Abrother's App Store link here.
+  const APP_STORE_URL = '';
+  if (APP_STORE_URL) for (const get of document.querySelectorAll('[data-get]')) { get.href = APP_STORE_URL; get.querySelector('span').textContent = 'Download on the App Store'; }
+
+  const dlg = document.getElementById('privacy');
+  const openPrivacy = () => { if (!dlg.open) dlg.showModal(); };
+  for (const a of document.querySelectorAll('[data-privacy]')) a.addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', '#privacy'); openPrivacy(); });
+  dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname));
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  if (location.hash === '#privacy') openPrivacy();
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Coloured lights in the room, as directions the ball's mirrors can catch.
+  const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+  const lights = [
+    { d: norm([-0.8, 0.55, 0.6]), c: [255, 79, 168] },   // pink, upper left
+    { d: norm([0.9, 0.25, 0.45]), c: [63, 227, 207] },   // teal, right
+    { d: norm([0.1, -0.9, 0.5]),  c: [255, 197, 82] },   // gold, below
+    { d: norm([-0.3, -0.2, 0.95]), c: [255, 138, 61] },  // tangerine, front
+    { d: norm([0.5, 0.85, 0.2]),  c: [155, 123, 255] },  // violet, above
+  ];
+
+  // Mirror ball: a sphere of small square mirrors, each reflecting whichever light it faces.
+  const ballCanvas = document.getElementById('ball');
+  const bx = ballCanvas.getContext('2d');
+  const ROWS = 36;
+  const facets = [];
+  let seed = 7;
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < ROWS; i++) {
+    const t0 = -Math.PI / 2 + Math.PI * i / ROWS, t1 = -Math.PI / 2 + Math.PI * (i + 1) / ROWS;
+    const tm = (t0 + t1) / 2;
+    const n = Math.max(6, Math.round(2 * ROWS * Math.cos(tm)));
+    for (let k = 0; k < n; k++) facets.push({ t0, t1, p0: 2 * Math.PI * k / n, p1: 2 * Math.PI * (k + 1) / n, tilt: (rand() - .5) * 0.07, tone: .8 + rand() * .32, glass: rand() < .12 ? 1 : 0 });
+  }
+  const pt = (t, p, rot) => { const c = Math.cos(t); return [c * Math.sin(p + rot), Math.sin(t), c * Math.cos(p + rot)]; };
+  const view = [0, 0, 1];
+  function shade(nrm) {
+    // reflect the view direction about the mirror's normal
+    const dn = nrm[0] * view[0] + nrm[1] * view[1] + nrm[2] * view[2];
+    const r = [2 * dn * nrm[0] - view[0], 2 * dn * nrm[1] - view[1], 2 * dn * nrm[2] - view[2]];
+    let col = [44, 30, 52], spark = 0;
+    for (const L of lights) {
+      const a = r[0] * L.d[0] + r[1] * L.d[1] + r[2] * L.d[2];
+      if (a > 0) {
+        const w = Math.pow(a, 14);
+        col[0] += L.c[0] * w * 1.1; col[1] += L.c[1] * w * 1.1; col[2] += L.c[2] * w * 1.1;
+        const glow = Math.pow(a, 3) * .16;
+        col[0] += L.c[0] * glow; col[1] += L.c[1] * glow; col[2] += L.c[2] * glow;
+        if (a > .985) spark = Math.max(spark, (a - .985) / .015);
+      }
+    }
+    // a little of the room's light, plus edge darkening
+    const rim = Math.max(0, dn);
+    const k = .55 + .45 * rim;
+    return { c: col.map(x => Math.min(255, x * k)), spark };
+  }
+
+  let rot = 0, size = 0, dpr = 1;
+  function sizeBall() {
+    const r = ballCanvas.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1);
+    size = r.width;
+    ballCanvas.width = Math.round(r.width * dpr); ballCanvas.height = Math.round(r.height * dpr);
+  }
+  function drawBall() {
+    const W = ballCanvas.width, R = W * .46, cx = W / 2, cy = W / 2;
+    bx.clearRect(0, 0, W, W);
+    // grout
+    bx.beginPath(); bx.arc(cx, cy, R, 0, Math.PI * 2); bx.fillStyle = '#140a16'; bx.fill();
+    const sparks = [];
+    const g = .085; // gap between mirrors, as a fraction of a facet
+    for (const f of facets) {
+      const pm = (f.p0 + f.p1) / 2, tm = (f.t0 + f.t1) / 2;
+      const n = pt(tm + f.tilt, pm, rot);
+      if (n[2] <= 0.02) continue;
+      const dt = (f.t1 - f.t0) * g / 2, dp = (f.p1 - f.p0) * g / 2;
+      const q = [pt(f.t0 + dt, f.p0 + dp, rot), pt(f.t0 + dt, f.p1 - dp, rot), pt(f.t1 - dt, f.p1 - dp, rot), pt(f.t1 - dt, f.p0 + dp, rot)];
+      const { c, spark } = shade(n);
+      if (f.glass) { c[0] += 40; c[1] += 34; c[2] += 46; }
+      bx.beginPath();
+      q.forEach((v, i) => { const X = cx + v[0] * R, Y = cy - v[1] * R; i ? bx.lineTo(X, Y) : bx.moveTo(X, Y); });
+      bx.closePath();
+      bx.fillStyle = `rgb(${c[0] * f.tone | 0},${c[1] * f.tone | 0},${c[2] * f.tone | 0})`;
+      bx.fill();
+      if (spark > 0) sparks.push([cx + n[0] * R, cy - n[1] * R, spark]);
+    }
+    // the sphere's own shading: light from upper left, falling to shadow at lower right
+    const sh = bx.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R * 1.02);
+    sh.addColorStop(0, 'rgba(255,255,255,.10)'); sh.addColorStop(.55, 'rgba(12,6,16,0)'); sh.addColorStop(1, 'rgba(12,6,16,.62)');
+    bx.beginPath(); bx.arc(cx, cy, R, 0, Math.PI * 2); bx.fillStyle = sh; bx.fill();
+    // star glints where a mirror points straight at a light
+    bx.globalCompositeOperation = 'lighter';
+    for (const [x, y, s] of sparks) {
+      const L = R * .16 * (.5 + s);
+      const gr = bx.createRadialGradient(x, y, 0, x, y, L * .35);
+      gr.addColorStop(0, `rgba(255,255,255,${.9 * s})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      bx.fillStyle = gr; bx.beginPath(); bx.arc(x, y, L * .35, 0, Math.PI * 2); bx.fill();
+      bx.strokeStyle = `rgba(255,255,255,${.55 * s})`; bx.lineWidth = 1 * dpr;
+      bx.beginPath(); bx.moveTo(x - L, y); bx.lineTo(x + L, y); bx.moveTo(x, y - L); bx.lineTo(x, y + L); bx.stroke();
+    }
+    bx.globalCompositeOperation = 'source-over';
+    // cap and ring at the top
+    bx.fillStyle = '#3a2c40'; bx.fillRect(cx - R * .07, cy - R - R * .06, R * .14, R * .08);
+  }
+
+  // Specks: the reflections the ball throws onto the walls, drifting with its turn.
+  const sc = document.getElementById('specks');
+  const sx = sc.getContext('2d');
+  const specks = [];
+  const pal = [[255, 79, 168], [63, 227, 207], [255, 197, 82], [255, 138, 61], [155, 123, 255], [255, 240, 250]];
+  for (let i = 0; i < 70; i++) specks.push({ p: rand() * Math.PI * 2, y: rand(), r: 5 + rand() * 16, c: pal[Math.floor(rand() * pal.length)], a: .18 + rand() * .32 });
+  const hero = document.querySelector('.hero');
+  function sizeSpecks() { sc.width = Math.round(hero.clientWidth * dpr); sc.height = Math.round(hero.clientHeight * dpr); }
+  function drawSpecks() {
+    const W = sc.width, H = sc.height;
+    sx.clearRect(0, 0, W, H);
+    const b = ballCanvas.getBoundingClientRect();
+    const h = hero.getBoundingClientRect();
+    const ox = (b.left - h.left + b.width / 2) * dpr;
+    for (const s of specks) {
+      const ang = s.p + rot * 1.0;
+      const front = Math.cos(ang);
+      if (front < 0) continue;
+      const x = ox + Math.sin(ang) * W * .85;
+      const y = s.y * H;
+      const rr = s.r * dpr * (.6 + .4 * front);
+      const al = s.a * Math.pow(front, .7);
+      const g = sx.createRadialGradient(x, y, 0, x, y, rr);
+      g.addColorStop(0, `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${al})`);
+      g.addColorStop(.45, `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${al * .55})`);
+      g.addColorStop(1, `rgba(${s.c[0]},${s.c[1]},${s.c[2]},0)`);
+      sx.fillStyle = g; sx.beginPath(); sx.arc(x, y, rr, 0, Math.PI * 2); sx.fill();
+    }
+  }
+
+  function resize() { sizeBall(); sizeSpecks(); drawBall(); drawSpecks(); }
+  addEventListener('resize', resize);
+  resize();
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
+  if (!still) {
+    let last = performance.now();
+    const tick = now => {
+      const dt = Math.min(64, now - last); last = now;
+      rot += dt * (2 * Math.PI / 48000); // one turn every 48 seconds
+      if (visible) { drawBall(); drawSpecks(); }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+}
+</script>
+</body>
+</html>
