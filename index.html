@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Abrother</title>
-<meta name="description" content="Abrother for iPhone: a private journal, reminders from what you write, and what's due. Free for 14 days, then a one-time purchase. Coming soon to the App Store.">
+<meta name="description" content="Abrother for iPhone: a private journal, reminders from what you write, and what's due. Free for 14 days, then a one-time purchase. On the App Store.">
 <meta name="theme-color" content="#0c0610">
 <meta property="og:title" content="Abrother">
 <meta property="og:description" content="A private journal, reminders from what you write, and what's due. For iPhone.">
@@ -115,7 +115,7 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
   <canvas id="specks" aria-hidden="true"></canvas>
   <div class="ball" aria-hidden="true"><canvas id="ball"></canvas></div>
   <h1>Abrother</h1>
-  <p>Coming soon to iPhone</p>
+  <p>Now on the App Store</p>
   <a class="down" href="#about"><span>Learn more</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></a>
 </header>
 
@@ -128,7 +128,7 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
       </div>
       <div>
         <p class="lede">Abrother keeps your journal, your plans and what you owe in one place. No account and no tracking. Everything you write stays on your iPhone.</p>
-        <div class="cta"><a class="get" data-get><svg class="ico"><use href="#i-phone"/></svg><span>Coming soon to the App Store</span></a><span class="req">Requires iOS 18.5 or later</span></div>
+        <div class="cta"><a class="get" data-get href="https://apps.apple.com/app/id6762070187"><svg class="ico"><use href="#i-phone"/></svg><span>Download on the App Store</span></a><span class="req">Requires iOS 18.5 or later</span></div>
         <p class="price"><b>Free for 14 days.</b> Then a one-time purchase of $14.99 keeps Abrother yours. No subscription, nothing renews.</p>
       </div>
     </section>
@@ -184,7 +184,7 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
 <script>
 {
   // Paste Abrother's App Store link here.
-  const APP_STORE_URL = '';
+  const APP_STORE_URL = 'https://apps.apple.com/app/id6762070187';
   if (APP_STORE_URL) for (const get of document.querySelectorAll('[data-get]')) { get.href = APP_STORE_URL; get.querySelector('span').textContent = 'Download on the App Store'; }
 
   const dlg = document.getElementById('privacy');
