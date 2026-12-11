@@ -98,6 +98,52 @@ dialog h2{margin:0 0 10px;font:650 22px/1.2 var(--sans);letter-spacing:-.02em}
 dialog p{margin:0 0 10px;color:var(--ink2)}
 dialog button{all:unset;cursor:pointer;margin-top:8px;padding:11px 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600}
 dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
+/* The name under the ball, as a neon sign in the app's own serif (New York on Apple
+   devices). The glass tube is drawn letter by letter, flickers on, then plays the club
+   through the decades: 70s amber with a stacked orange-and-raspberry shadow, 80s hot pink
+   with cyan and violet echoes, 90s acid lime with a quick VHS-style colour split. */
+.hero h1.neon{display:block;width:min(500px,80vw);margin:-6px 0 -4px}
+.neon svg{display:block;width:100%;height:auto;overflow:visible}
+.neon text{font-family:"New York",ui-serif,"Iowan Old Style","Apple Garamond",Georgia,serif;font-size:250px;font-weight:400;letter-spacing:-.02em;
+  fill:none;stroke-linejoin:round;stroke-linecap:round}
+.neon .glass{stroke:rgb(255 226 140/.42);stroke-width:3;stroke-dasharray:2600;stroke-dashoffset:2600}
+.neon .spill{stroke:#ffb800;stroke-width:16;opacity:0}
+.neon .halo{stroke:#ffc61a;stroke-width:8;opacity:0}
+.neon .core{stroke:#fffbea;stroke-width:2.6;opacity:0}
+.neon .echo{stroke-width:2.2;opacity:0}
+.neon .e1{stroke:#ff7a1a;transform:translate(9px,8px)}
+.neon .e2{stroke:#d81b60;transform:translate(18px,16px)}
+.neon .split{stroke-width:2.4;opacity:0}
+.neon .sr1{stroke:#ff1f5a}
+.neon .sc1{stroke:#19e6ff}
+.neon .pen{transform:scaleX(0);transform-box:fill-box;transform-origin:left center}
+
+.neon.play .glass{animation:write 2.2s cubic-bezier(.55,0,.35,1) forwards}
+.neon.play .pen{animation:sweep 2s cubic-bezier(.55,0,.35,1) forwards}
+.neon.play .core{animation:ignite 1.1s 2.1s linear forwards,hum 4.5s 3.2s ease-in-out infinite}
+.neon.play .halo{animation:ignite 1.1s 2.1s linear forwards,hum 4.5s 3.2s ease-in-out infinite,era-glow 18s 3.2s ease-in-out infinite}
+.neon.play .spill{animation:ignite-soft 1.1s 2.1s linear forwards,hum 4.5s 3.2s ease-in-out infinite,era-glow 18s 3.2s ease-in-out infinite}
+.neon.play .e1{animation:echo-in .8s 3.2s ease forwards,era-e1 18s 3.2s ease-in-out infinite}
+.neon.play .e2{animation:echo-in2 .8s 3.4s ease forwards,era-e2 18s 3.2s ease-in-out infinite}
+.neon.play .sr1{animation:vhs-r 18s 3.2s linear infinite}
+.neon.play .sc1{animation:vhs-c 18s 3.2s linear infinite}
+
+@keyframes write{to{stroke-dashoffset:0}}
+@keyframes sweep{to{transform:scaleX(1)}}
+@keyframes ignite{0%{opacity:0}6%{opacity:1}9%{opacity:.15}15%{opacity:.9}18%{opacity:.3}30%{opacity:1}34%{opacity:.6}40%,100%{opacity:1}}
+@keyframes ignite-soft{0%{opacity:0}6%{opacity:.35}9%{opacity:0}15%{opacity:.3}18%{opacity:.1}30%{opacity:.35}34%{opacity:.2}40%,100%{opacity:.35}}
+@keyframes hum{50%{opacity:.86}}
+@keyframes echo-in{to{opacity:.6}}
+@keyframes echo-in2{to{opacity:.32}}
+/* 70s amber, 80s hot pink, 90s acid lime; each holds for about five seconds. */
+@keyframes era-glow{0%,28%{stroke:#ffc61a}34%,61%{stroke:#ff3dc4}67%,94%{stroke:#b9ff3b}100%{stroke:#ffc61a}}
+@keyframes era-e1{0%,28%{stroke:#ff7a1a}34%,61%{stroke:#22e1ff}67%,94%{stroke:#9b4dff}100%{stroke:#ff7a1a}}
+@keyframes era-e2{0%,28%{stroke:#d81b60}34%,61%{stroke:#7a5cff}67%,94%{stroke:#ff2fb9}100%{stroke:#d81b60}}
+/* The 90s: two short tracking glitches, red and cyan pulling apart for a frame or two. */
+@keyframes vhs-r{0%,73.6%,74.8%,86%,87%,100%{opacity:0;transform:none}74%{opacity:.75;transform:translate(-7px,1px)}74.4%{opacity:.5;transform:translate(5px,-1px)}86.4%{opacity:.7;transform:translate(-5px,0)}}
+@keyframes vhs-c{0%,73.6%,74.8%,86%,87%,100%{opacity:0;transform:none}74%{opacity:.75;transform:translate(7px,-1px)}74.4%{opacity:.5;transform:translate(-5px,1px)}86.4%{opacity:.7;transform:translate(5px,0)}}
+@media (prefers-reduced-motion:reduce){.neon .glass{stroke-dashoffset:0}.neon .halo,.neon .core{opacity:1}.neon .spill{opacity:.35}.neon .e1{opacity:.6}.neon .e2{opacity:.32}.neon .pen{transform:none}}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -114,7 +160,23 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
 <header class="hero">
   <canvas id="specks" aria-hidden="true"></canvas>
   <div class="ball" aria-hidden="true"><canvas id="ball"></canvas></div>
-  <h1>Abrother</h1>
+  <h1 class="neon" id="name"><span class="sr">Abrother</span><svg viewBox="0 0 1000 290" aria-hidden="true">
+    <defs>
+      <filter id="glow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="spill" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="26"/></filter>
+      <mask id="pen" maskUnits="userSpaceOnUse"><rect class="pen" x="-40" y="-40" width="1100" height="380" fill="#fff"/></mask>
+    </defs>
+    <g mask="url(#pen)">
+      <text class="echo e2" x="500" y="212" text-anchor="middle">Abrother</text>
+      <text class="echo e1" x="500" y="212" text-anchor="middle">Abrother</text>
+      <text class="spill" x="500" y="212" text-anchor="middle" filter="url(#spill)">Abrother</text>
+      <text class="glass" x="500" y="212" text-anchor="middle">Abrother</text>
+      <text class="halo" x="500" y="212" text-anchor="middle" filter="url(#glow)">Abrother</text>
+      <text class="core" x="500" y="212" text-anchor="middle">Abrother</text>
+      <text class="split sr1" x="500" y="212" text-anchor="middle">Abrother</text>
+      <text class="split sc1" x="500" y="212" text-anchor="middle">Abrother</text>
+    </g>
+  </svg></h1>
   <p>Now on the App Store</p>
   <a class="down" href="#about"><span>Learn more</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></a>
 </header>
@@ -336,6 +398,10 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
     requestAnimationFrame(tick);
   }
 }
+</script>
+<script>
+// Light the sign a moment after the page opens.
+(function(){var n=document.getElementById('name');if(n)setTimeout(function(){n.classList.add('play')},350)})();
 </script>
 </body>
 </html>
