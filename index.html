@@ -445,5 +445,24 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
   var s=0,t=null,f=function(){s++;var h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;el.textContent='SP '+h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
   new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!t)t=setInterval(f,1000)}else{clearInterval(t);t=null}})}).observe(el)})();
 </script>
+<script>
+// On arrival, let the disco ball play for three seconds, then glide down to the
+// information. Skipped if the visitor scrolls, taps, clicks or types first, if they
+// came to a specific section, or if it already happened earlier in this visit.
+(function(){
+  var seen=false;try{seen=sessionStorage.getItem('abr-skipped')==='1'}catch(e){}
+  if(seen||location.hash||scrollY>10)return;
+  var timer=setTimeout(function(){
+    stop();
+    if(scrollY>10)return;
+    var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('about').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
+    try{sessionStorage.setItem('abr-skipped','1')}catch(e){}
+  },3000);
+  var evs=['wheel','touchstart','keydown','mousedown'];
+  function stop(){clearTimeout(timer);evs.forEach(function(e){removeEventListener(e,stop)})}
+  evs.forEach(function(e){addEventListener(e,stop,{passive:true,once:true})});
+})();
+</script>
 </body>
 </html>
