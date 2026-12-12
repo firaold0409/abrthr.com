@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..900,0..100,0..1&family=Geist:wght@400..700&family=Monoton&family=Permanent+Marker&family=Space+Grotesk:wght@400..700&family=VT323&display=swap" rel="stylesheet">
 <style>
-/* Two parts. Top: the room, a turning mirror ball and the light it throws.
-   Below: the information, in black and white, plain and professional. Geist throughout. */
+/* Top: the room, a turning mirror ball and the light it throws, untouched.
+   Below: a walk down through the 70s, 80s and 90s. */
 :root{--room:#0c0610;--ink:#0a0a0a;--ink2:#4a4a4f;--ink3:#86868b;--line:#e6e6e9;--paper:#fff;--paper2:#f5f5f7;--sans:"Geist",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip;scroll-behavior:smooth}
@@ -42,55 +42,132 @@ a{color:inherit}
 .down .ico{width:18px;height:18px;animation:nudge 2.4s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(4px)}}
 
-/* ---------- the information ---------- */
-.info{background:var(--paper);color:var(--ink)}
+/* ---------- below the room: a night out through the decades ----------
+   Leaving the club, you walk down through the 70s (cream, rust and mustard, soft fat
+   serif with a stacked shadow), the 80s (a mixtape on a neon grid) and the 90s (a VCR's
+   blue screen), and leave with a ticket. The same colours the neon sign cycles through. */
 .wrap{width:min(1080px,100% - 48px);margin:0 auto}
-.intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:64px;align-items:end;padding:112px 0 72px;border-bottom:1px solid var(--line)}
-.app{display:flex;align-items:center;gap:14px;margin-bottom:28px}
-.app img{width:56px;height:56px;border-radius:13px;box-shadow:0 0 0 1px rgb(0 0 0/.08),0 6px 18px -8px rgb(0 0 0/.35)}
-.app b{display:block;font-size:17px;font-weight:600}
-.app span{display:block;font-size:14px;color:var(--ink3)}
-.intro h2{margin:0;font:650 clamp(36px,4.6vw,56px)/1.04 var(--sans);letter-spacing:-.04em;text-wrap:balance}
-.lede{margin:0;font-size:19px;line-height:1.55;color:var(--ink2);text-wrap:pretty}
-.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:28px}
-.get{display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font:600 15.5px/1 var(--sans);text-decoration:none;transition:background .2s}
+.era{position:absolute;top:28px;right:28px;z-index:2;display:grid;place-items:center;width:78px;height:78px;border-radius:50%;
+  background:repeating-radial-gradient(circle,#1b1210 0 2px,#2a1d18 2px 3px);box-shadow:0 6px 16px -8px rgb(0 0 0/.6)}
+.era span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 12px/1 "Space Grotesk",sans-serif;letter-spacing:.02em}
+
+/* 70s */
+.s70{position:relative;overflow:hidden;background:#f2e3c6;color:#3a2215;padding:128px 0 0}
+.s70 .era span{background:#d9661f;color:#f2e3c6}
+.s70-in{position:relative;z-index:1;max-width:700px;padding-bottom:120px}
+.badge{display:flex;align-items:center;gap:14px;margin-bottom:34px}
+.badge img{width:56px;height:56px;border-radius:13px;box-shadow:3px 3px 0 #e9a823,6px 6px 0 #d9661f}
+.badge b{display:block;font:600 17px/1.2 "Space Grotesk",sans-serif}
+.badge span{display:block;font:400 14px/1.3 "Space Grotesk",sans-serif;color:#7a5640}
+.s70 h2{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;
+  font-size:clamp(50px,7.6vw,104px);line-height:.94;letter-spacing:-.02em;text-wrap:balance;
+  text-shadow:3px 3px 0 #e9a823,6px 6px 0 #d9661f,9px 9px 0 #a8401c}
+.s70 .lede{margin:38px 0 0;max-width:33em;font:400 19px/1.6 "Space Grotesk",sans-serif;color:#5b3a26;text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:30px}
+.get{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;background:#3a2215;color:#f2e3c6;
+  font:600 16px/1 "Space Grotesk",sans-serif;text-decoration:none;box-shadow:4px 4px 0 #d9661f;transition:transform .15s,box-shadow .15s}
 .get .ico{width:18px;height:18px}
-a.get[href]:hover{background:#2a2a2e}
-.req{font-size:14px;color:var(--ink3)}
-.price{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px;line-height:1.55;color:var(--ink2);text-wrap:pretty}
-.price b{color:var(--ink);font-weight:600}
+.get:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #d9661f}
+.get:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #d9661f}
+.req{font:400 14px/1.4 "Space Grotesk",sans-serif;color:#7a5640}
+.sun{position:absolute;right:max(-60px,4vw - 60px);bottom:96px;width:min(620px,58vw);aspect-ratio:2/1;border-radius:999px 999px 0 0;
+  background:radial-gradient(circle at 50% 100%,#a8401c 0 27%,transparent 27% 33%,#d9661f 33% 51%,transparent 51% 57%,#e9a823 57% 75%,transparent 75% 81%,#c9a15a 81% 99%,transparent 99%)}
+.stripes{position:relative;height:96px;background:linear-gradient(#e9a823 0 25%,#d9661f 25% 50%,#a8401c 50% 75%,#5a2a14 75%)}
 
-.spaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0;margin:0;list-style:none;border-bottom:1px solid var(--line)}
-.spaces li{padding:48px 40px 56px 0}
-.spaces li+li{padding-left:40px;border-left:1px solid var(--line)}
-.spaces .ico{width:26px;height:26px;stroke-width:1.5}
-.spaces h3{margin:20px 0 0;font:600 21px/1.2 var(--sans);letter-spacing:-.02em}
-.spaces p{margin:10px 0 0;color:var(--ink2);text-wrap:pretty}
-.spaces ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)}
-.spaces ul li{all:unset;display:flex;gap:10px}
-.spaces ul li::before{content:"";flex:none;width:5px;height:5px;margin-top:9px;border-radius:50%;background:var(--ink)}
+/* 80s */
+.s80{position:relative;overflow:hidden;background:linear-gradient(#140a26,#1e0c36 55%,#2b0e40);color:#efe7ff;padding:112px 0 150px}
+.s80 .era span{background:#ff3dc4;color:#140a26}
+.horizon{position:absolute;left:-50%;right:-50%;bottom:0;height:46%;pointer-events:none;opacity:.6;
+  background-image:linear-gradient(rgb(255 61 196/.6) 1px,transparent 1px),linear-gradient(90deg,rgb(34 225 255/.45) 1px,transparent 1px);
+  background-size:64px 42px;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
+.s80 .wrap{position:relative;z-index:1}
+.s80 h2{margin:0;font:400 clamp(40px,6.4vw,84px)/1.05 "Monoton",sans-serif;color:#ff5ccf;letter-spacing:.02em;
+  text-shadow:0 0 10px rgb(255 61 196/.7),0 0 34px rgb(255 61 196/.45)}
+.s80 .sub{margin:22px 0 0;max-width:36em;font:400 18px/1.6 "Space Grotesk",sans-serif;color:#cfc4ee;text-wrap:pretty}
+.tapes{list-style:none;margin:60px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 34px}
+.tape{--c:#ff3dc4}
+.tape.t-daily{--c:#22e1ff}
+.tape.t-rem{--c:#9b6bff}
+.shell{position:relative;aspect-ratio:1.6;border-radius:14px;padding:6.5% 6.5% 0;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 92%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000));
+  box-shadow:0 22px 40px -22px rgb(0 0 0/.85),inset 0 0 0 2px rgb(255 255 255/.18)}
+.shell::after{content:"";position:absolute;left:24%;right:24%;bottom:0;height:17%;background:rgb(0 0 0/.22);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.label{position:relative;height:72%;border-radius:6px;padding:9px 13px;background:#fbf6ea;color:#1a1030;
+  background-image:repeating-linear-gradient(transparent 0 17px,rgb(26 16 48/.09) 17px 18px)}
+.label b{display:block;font:400 clamp(22px,2.4vw,30px)/1.05 "Permanent Marker",cursive;transform:rotate(-2deg);transform-origin:left}
+.label i{display:block;margin-top:3px;font:500 12.5px/1.2 "Space Grotesk",sans-serif;font-style:normal;color:#4a3f63}
+.window{position:absolute;left:18%;right:18%;bottom:12%;height:34%;border-radius:999px;background:#1a1030;display:flex;align-items:center;justify-content:space-between;padding:0 7%}
+.reel{height:72%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#fbf6ea 0 14deg,#8d84a6 14deg 60deg);
+  -webkit-mask:radial-gradient(circle,transparent 26%,#000 28%);mask:radial-gradient(circle,transparent 26%,#000 28%)}
+.tape:hover .reel{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tape p{margin:24px 0 0;font:400 16px/1.6 "Space Grotesk",sans-serif;color:#d9d0f2;text-wrap:pretty}
+.tape ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:9px;font:400 15px/1.45 "Space Grotesk",sans-serif;color:#bfb4e0}
+.tape ul li{display:flex;gap:11px}
+.tape ul li::before{content:"";flex:none;width:7px;height:7px;margin-top:7px;background:var(--c);box-shadow:0 0 8px var(--c)}
 
-.private{margin:72px 0;padding:56px;border-radius:28px;background:var(--ink);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px}
-.private h2{margin:0;font:650 clamp(28px,3.2vw,40px)/1.08 var(--sans);letter-spacing:-.035em;text-wrap:balance}
-.private>div>p{margin:16px 0 0;color:#b8b8be;text-wrap:pretty}
-.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
-.facts .ico{width:22px;height:22px;stroke-width:1.5;color:#fff}
-.facts b{display:block;margin-top:12px;font-weight:600}
-.facts span{display:block;margin-top:4px;font-size:14.5px;color:#b8b8be}
+/* 90s */
+.static{height:70px;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='70'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.3'/%3E%3C/filter%3E%3Crect width='220' height='70' filter='url(%23n)'/%3E%3C/svg%3E"),
+  repeating-linear-gradient(#0e0e13 0 2px,#22222b 2px 3px),linear-gradient(#2b0e40,#0e0e13)}
+.s90{position:relative;background:#0e0e13;color:#fff;padding:96px 0 110px}
+.s90 .era span{background:#1530b8;color:#fff;font-family:"VT323",monospace;font-size:17px;font-weight:400}
+.vhs{position:relative;overflow:hidden;padding:46px 52px 54px;border-radius:30px/40px;background:radial-gradient(120% 90% at 50% 40%,#2242d6,#1530b8 60%,#0d1f86);
+  font-family:"VT323",ui-monospace,monospace;box-shadow:0 0 0 12px #17171d,0 0 0 14px #2c2c35,0 50px 90px -40px #000}
+.vhs::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(rgb(0 0 0/.16) 0 1px,transparent 1px 3px)}
+.osd{display:flex;justify-content:space-between;gap:16px;font-size:30px;line-height:1;letter-spacing:.04em;text-shadow:2px 2px 0 rgb(0 0 0/.35)}
+.osd .tc{font-variant-numeric:tabular-nums}
+.vhs h2{margin:40px 0 0;font:400 clamp(46px,6.4vw,84px)/.95 "VT323",monospace;text-transform:uppercase;letter-spacing:.02em;
+  text-shadow:-2px 0 #ff1f5a,2px 0 #19e6ff}
+.vhs>p{margin:18px 0 0;max-width:30em;font-size:27px;line-height:1.2;color:#e6ebff}
+.menu{list-style:none;counter-reset:m;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
+.menu li{counter-increment:m;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:25px;line-height:1.15}
+.menu li::before{content:counter(m);grid-row:span 2;display:grid;place-items:center;width:38px;height:38px;background:#ffe34d;color:#1530b8;font-size:28px}
+.menu b{font-weight:400;color:#ffe34d;text-transform:uppercase;letter-spacing:.03em}
+.menu span{color:#d6ddff}
 
-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding:28px 0 40px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink3)}
+/* the ticket, and out */
+.admit{background:#0e0e13;color:#fff;padding:20px 0 0}
+.ticket{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);max-width:860px;margin:0 auto;border-radius:16px;background:#f2e3c6;color:#3a2215;
+  box-shadow:0 30px 70px -30px rgb(0 0 0/.9)}
+.ticket::before,.ticket::after{content:"";position:absolute;left:112px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#0e0e13}
+.ticket::before{top:-15px}
+.ticket::after{bottom:-15px}
+.stub{display:grid;place-items:center;border-right:3px dashed #c9a87e;padding:24px 0}
+.stub span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;
+  font-size:30px;letter-spacing:.06em;color:#a8401c}
+.ticket .body{padding:40px 44px 44px}
+.ticket h2{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:clamp(34px,4.4vw,52px);line-height:1;
+  text-shadow:2px 2px 0 #e9a823,4px 4px 0 #d9661f}
+.ticket p{margin:16px 0 0;max-width:32em;font:400 18px/1.55 "Space Grotesk",sans-serif;color:#5b3a26;text-wrap:pretty}
+.ticket .cta{margin-top:26px}
+
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:90px;padding:28px 0 40px;border-top:1px solid #26232e;
+  font:400 13.5px/1.5 "Space Grotesk",sans-serif;color:#8b8696}
 footer nav{display:flex;gap:24px}
-footer a{text-decoration:none;color:var(--ink2);cursor:pointer}
-footer a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+footer a{text-decoration:none;color:#c8c3d3}
+footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 
 @media (max-width:900px){
-  .intro{grid-template-columns:minmax(0,1fr);gap:20px;padding:80px 0 56px}
-  .spaces{grid-template-columns:minmax(0,1fr)}
-  .spaces>li,.spaces>li+li{padding:36px 0;border-left:0}
-  .spaces>li+li{border-top:1px solid var(--line)}
-  .private{grid-template-columns:minmax(0,1fr);padding:36px 28px;margin:48px 0;gap:32px}
+  .s70{padding-top:96px}
+  .s70-in{padding-bottom:300px}
+  .sun{width:min(520px,92vw);right:50%;transform:translateX(50%);bottom:96px}
+  .tapes{grid-template-columns:minmax(0,1fr);max-width:440px}
+  .menu{grid-template-columns:minmax(0,1fr)}
+  .vhs{padding:32px 26px 38px}
 }
-@media (max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}.lede{font-size:17px}}
+@media (max-width:560px){
+  .era{top:18px;right:18px;width:62px;height:62px}
+  .s70 .lede{font-size:17px}
+  .osd{font-size:24px}
+  .vhs>p{font-size:23px}
+  .menu li{font-size:22px}
+  .ticket{grid-template-columns:72px minmax(0,1fr)}
+  .ticket::before,.ticket::after{left:72px}
+  .stub span{font-size:22px}
+  .ticket .body{padding:30px 24px 32px}
+}
 
 dialog{width:min(28rem,calc(100vw - 32px));padding:28px;border:0;border-radius:22px;background:#fff;color:var(--ink);font:400 15.5px/1.6 var(--sans);box-shadow:0 30px 80px -20px rgb(0 0 0/.45)}
 dialog::backdrop{background:rgb(0 0 0/.45);backdrop-filter:blur(6px)}
@@ -98,22 +175,22 @@ dialog h2{margin:0 0 10px;font:650 22px/1.2 var(--sans);letter-spacing:-.02em}
 dialog p{margin:0 0 10px;color:var(--ink2)}
 dialog button{all:unset;cursor:pointer;margin-top:8px;padding:11px 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600}
 dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
-/* The name under the ball, as a neon sign in the app's own serif (New York on Apple
-   devices). The glass tube is drawn letter by letter, flickers on, then plays the club
-   through the decades: 70s amber with a stacked orange-and-raspberry shadow, 80s hot pink
-   with cyan and violet echoes, 90s acid lime with a quick VHS-style colour split. */
-.hero h1.neon{display:block;width:min(500px,80vw);margin:-6px 0 -4px}
+/* The name under the ball, as a neon sign: "Abrother" in Fraunces Black Italic, soft and
+   wonky like 70s disco lettering, drawn as one outline so the tube never crosses itself and
+   looks the same on every device. The glass tube is drawn letter by letter, flickers on,
+   then plays the club through the decades: 70s amber with a stacked orange-and-raspberry
+   shadow, 80s hot pink with cyan and violet echoes, 90s acid lime with a quick VHS split. */
+.hero h1.neon{display:block;width:min(500px,72vw);margin:0}
 .neon svg{display:block;width:100%;height:auto;overflow:visible}
-.neon text{font-family:"New York",ui-serif,"Iowan Old Style","Apple Garamond",Georgia,serif;font-size:250px;font-weight:400;letter-spacing:-.02em;
-  fill:none;stroke-linejoin:round;stroke-linecap:round}
-.neon .glass{stroke:rgb(255 226 140/.42);stroke-width:3;stroke-dasharray:2600;stroke-dashoffset:2600}
-.neon .spill{stroke:#ffb800;stroke-width:16;opacity:0}
-.neon .halo{stroke:#ffc61a;stroke-width:8;opacity:0}
-.neon .core{stroke:#fffbea;stroke-width:2.6;opacity:0}
-.neon .echo{stroke-width:2.2;opacity:0}
-.neon .e1{stroke:#ff7a1a;transform:translate(9px,8px)}
-.neon .e2{stroke:#d81b60;transform:translate(18px,16px)}
-.neon .split{stroke-width:2.4;opacity:0}
+.neon use{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.neon .glass{stroke:rgb(255 226 140/.42);stroke-width:26;stroke-dasharray:14000;stroke-dashoffset:14000}
+.neon .spill{stroke:#ffb800;stroke-width:150;opacity:0}
+.neon .halo{stroke:#ffc61a;stroke-width:72;opacity:0}
+.neon .core{stroke:#fffbea;stroke-width:24;opacity:0}
+.neon .echo{stroke-width:20;opacity:0}
+.neon .e1{stroke:#ff7a1a;transform:translate(80px,72px)}
+.neon .e2{stroke:#d81b60;transform:translate(160px,144px)}
+.neon .split{stroke-width:22;opacity:0}
 .neon .sr1{stroke:#ff1f5a}
 .neon .sc1{stroke:#19e6ff}
 .neon .pen{transform:scaleX(0);transform-box:fill-box;transform-origin:left center}
@@ -140,9 +217,37 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
 @keyframes era-e1{0%,28%{stroke:#ff7a1a}34%,61%{stroke:#22e1ff}67%,94%{stroke:#9b4dff}100%{stroke:#ff7a1a}}
 @keyframes era-e2{0%,28%{stroke:#d81b60}34%,61%{stroke:#7a5cff}67%,94%{stroke:#ff2fb9}100%{stroke:#d81b60}}
 /* The 90s: two short tracking glitches, red and cyan pulling apart for a frame or two. */
-@keyframes vhs-r{0%,73.6%,74.8%,86%,87%,100%{opacity:0;transform:none}74%{opacity:.75;transform:translate(-7px,1px)}74.4%{opacity:.5;transform:translate(5px,-1px)}86.4%{opacity:.7;transform:translate(-5px,0)}}
-@keyframes vhs-c{0%,73.6%,74.8%,86%,87%,100%{opacity:0;transform:none}74%{opacity:.75;transform:translate(7px,-1px)}74.4%{opacity:.5;transform:translate(-5px,1px)}86.4%{opacity:.7;transform:translate(5px,0)}}
+@keyframes vhs-r{0%,73.6%,74.8%,86%,87%,100%{opacity:0;transform:none}74%{opacity:.75;transform:translate(-63px,9px)}74.4%{opacity:.5;transform:translate(45px,-9px)}86.4%{opacity:.7;transform:translate(-45px,0)}}
+@keyframes vhs-c{0%,73.6%,74.8%,86%,87%,100%{opacity:0;transform:none}74%{opacity:.75;transform:translate(63px,-9px)}74.4%{opacity:.5;transform:translate(-45px,9px)}86.4%{opacity:.7;transform:translate(45px,0)}}
 @media (prefers-reduced-motion:reduce){.neon .glass{stroke-dashoffset:0}.neon .halo,.neon .core{opacity:1}.neon .spill{opacity:.35}.neon .e1{opacity:.6}.neon .e2{opacity:.32}.neon .pen{transform:none}}
+/* The club's front: the neon name sits in a marquee framed by chasing bulbs, over a
+   backlit letterboard. */
+@property --chase{syntax:"<angle>";inherits:false;initial-value:0deg}
+.marquee{position:relative;display:grid;justify-items:center;gap:20px;padding:40px 46px 34px;border-radius:30px;
+  background:radial-gradient(120% 90% at 50% 30%,#241026,#120812 75%);
+  box-shadow:inset 0 0 0 2px #7a5530,inset 0 0 0 30px #160a15,inset 0 0 0 32px rgb(201 161 90/.35),0 34px 70px -34px #000}
+.bulbs{position:absolute;inset:4px;border-radius:26px;padding:20px;pointer-events:none;
+  background:radial-gradient(circle,#6e5233 0 3px,#3a2a1c 3.6px 4.4px,transparent 5px) 0 0/20px 20px space;
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.bulbs i{position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(circle,#fff7dc 0 3.2px,#ffcd5c 3.8px 4.8px,rgb(255 190 80/.4) 5.6px,transparent 9px) 0 0/20px 20px space;
+  -webkit-mask:conic-gradient(from var(--chase),#000 0 22%,transparent 34% 50%,#000 62% 72%,transparent 84%);
+  mask:conic-gradient(from var(--chase),#000 0 22%,transparent 34% 50%,#000 62% 72%,transparent 84%);
+  animation:chase 7s linear infinite}
+@keyframes chase{to{--chase:360deg}}
+.board{position:relative;padding:9px 18px 8px;border-radius:5px;
+  background:repeating-linear-gradient(#f5edd8 0 10px,#e0d3b2 10px 11px);color:#1b1210;
+  font:400 clamp(17px,2.1vw,22px)/1.25 "Anton","Space Grotesk",sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:inset 0 0 0 2px #cbbd97,0 0 26px rgb(255 228 170/.28)}
+.board .words{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .55em}
+.board b{font-weight:400;display:inline-flex}
+.board b span{display:inline-block}
+.board b span:nth-child(3n){transform:translateY(1px) rotate(-1.5deg)}
+.board b span:nth-child(4n+1){transform:translateY(-1px) rotate(1deg)}
+.down{font-family:"Space Grotesk",sans-serif}
+@media (prefers-reduced-motion:reduce){.bulbs i{animation:none}}
+@media (max-width:560px){.marquee{padding:34px 26px 28px;gap:16px}}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
@@ -160,80 +265,109 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
 <header class="hero">
   <canvas id="specks" aria-hidden="true"></canvas>
   <div class="ball" aria-hidden="true"><canvas id="ball"></canvas></div>
-  <h1 class="neon" id="name"><span class="sr">Abrother</span><svg viewBox="0 0 1000 290" aria-hidden="true">
-    <defs>
-      <filter id="glow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
-      <filter id="spill" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="26"/></filter>
-      <mask id="pen" maskUnits="userSpaceOnUse"><rect class="pen" x="-40" y="-40" width="1100" height="380" fill="#fff"/></mask>
-    </defs>
-    <g mask="url(#pen)">
-      <text class="echo e2" x="500" y="212" text-anchor="middle">Abrother</text>
-      <text class="echo e1" x="500" y="212" text-anchor="middle">Abrother</text>
-      <text class="spill" x="500" y="212" text-anchor="middle" filter="url(#spill)">Abrother</text>
-      <text class="glass" x="500" y="212" text-anchor="middle">Abrother</text>
-      <text class="halo" x="500" y="212" text-anchor="middle" filter="url(#glow)">Abrother</text>
-      <text class="core" x="500" y="212" text-anchor="middle">Abrother</text>
-      <text class="split sr1" x="500" y="212" text-anchor="middle">Abrother</text>
-      <text class="split sc1" x="500" y="212" text-anchor="middle">Abrother</text>
-    </g>
-  </svg></h1>
-  <p>Now on the App Store</p>
+  <div class="marquee">
+    <div class="bulbs" aria-hidden="true"><i></i></div>
+  <h1 class="neon" id="name"><span class="sr">Abrother</span><svg viewBox="-220 -260 8748 2111" aria-hidden="true">
+      <defs>
+        <path id="sign" d="M1990 350.0Q2015 266 2032.5 239.5Q2050 213 2075 213.0Q2108 213 2140 239.5Q2172 266 2207.5 300.5Q2243 335 2284.5 361.5Q2326 388 2378 388.0Q2449 388 2490 338.0Q2531 288 2531 218.0Q2531 120 2446.5 60.0Q2362 0 2207 0.0Q2042 0 1922 56.0Q1802 112 1724.5 212.5Q1647 313 1611 446.0L1392 1253.0Q1361 1368 1383.5 1424.0Q1406 1480 1479 1480.0Q1509 1480 1536 1468.0Q1563 1456 1589 1433.0L1638.921142578125 1388.5124893188477Q1655.6104736328125 1411.5698356628418 1678.5 1428.5Q1763 1491 1887 1491.0Q1997 1491 2095 1441.0Q2193 1391 2268.5 1302.5Q2344 1214 2386.5 1096.0Q2429 978 2429 842.0Q2429 705 2362.5 629.0Q2296 553 2177 553.0Q2098 553 2028.5 587.5Q1959 622 1900.5 692.5Q1889.11181640625 706.2241821289062 1878.235595703125 721.3690185546875ZM422 1078 443.5720520019531 1040.0H794.630859375Q794.34521484375 1054.5358276367188 794 1068.0Q793 1139 779 1186.5Q765 1234 730 1252.0L719 1258.0Q676 1280 654.5 1307.0Q633 1334 633 1376.0Q633 1414 652.5 1442.0Q672 1470 726 1470.0H1175.0Q1228 1470 1258.5 1440.0Q1289 1410 1289 1364.0Q1289 1308 1250 1269.0Q1222 1239 1211.5 1212.5Q1201 1186 1200 1152.0Q1199 1118 1197 1066.0Q1196 1044 1196 1010.0Q1196 976 1196.5 933.5Q1197 891 1197.5 842.5Q1198 794 1199 743.0Q1200 692 1200.5 642.0Q1201 592 1201.5 545.0Q1202 498 1202 458.0Q1202 377 1223.5 336.5Q1245 296 1282 264.0Q1311 239 1322.5 212.5Q1334 186 1334 159.0Q1334 113 1296 81.5Q1258 50 1163 50.0Q980 50 817 164.0Q654 278 518 517.0L219 1042.0Q184 1104 151.5 1160.0Q119 1216 92 1235.0Q34 1273 17 1305.5Q0 1338 0 1377.0Q0 1420 24.5 1445.0Q49 1470 98 1470.0H373.0Q423 1470 454 1441.0Q485 1412 485 1360.0Q485 1338 474 1316.0Q463 1294 435 1275.0L407 1256.0Q379 1236 379 1194.5Q379 1153 422 1078.0ZM5572 1009.0Q5586 974 5601 947.0Q5616 920 5632.5 901.0Q5649 882 5667.5 872.5Q5686 863 5708 863.0Q5746 863 5750 895.0Q5754 927 5738 974.0L5672 1173.0Q5644 1259 5646.5 1331.5Q5649 1404 5693 1447.0Q5737 1490 5831 1490.0Q5938 1490 6021.5 1435.0Q6105 1380 6151 1292.0Q6186 1222 6172.5 1184.0Q6159 1146 6129 1146.0Q6121 1146 6113.5 1148.5Q6106 1151 6098 1156.0Q6085 1163 6076 1166.0Q6067 1169 6057 1169.0Q6033 1169 6032 1144.0Q6031 1119 6049 1071.0L6115 895.0Q6150 803 6151.5 725.5Q6153 648 6114 601.0Q6075 554 5986 554.0Q5909 554 5835.5 580.5Q5762 607 5692 670.0Q5655.35888671875 702.9771728515625 5620.08642578125 748.8336791992188L5731 350.0Q5747 294 5760 264.5Q5773 235 5787 224.0Q5801 213 5818 213.0Q5850 213 5881.5 239.5Q5913 266 5948 300.5Q5983 335 6024.5 361.5Q6066 388 6117 388.0Q6189 388 6230.5 338.0Q6272 288 6272 218.0Q6272 120 6187.5 60.0Q6103 0 5946 0.0Q5781 0 5660.5 55.5Q5540 111 5463 211.5Q5386 312 5349 446.0L5148 1197.0Q5122 1294 5121 1359.5Q5120 1425 5158 1457.5Q5196 1490 5286 1490.0Q5415 1490 5478.5 1447.0Q5542 1404 5542 1327.0Q5542 1286 5532 1254.5Q5522 1223 5522 1189.0Q5522 1167 5526.5 1144.0Q5531 1121 5542 1089.0Q5553 1057 5572 1009.0ZM3969 546.0Q3811 546 3698 595.5Q3585 645 3513 729.5Q3441 814 3407 921.0Q3373 1028 3373 1142.0Q3373 1242 3418.5 1321.0Q3464 1400 3554.5 1445.0Q3645 1490 3779 1490.0Q3936 1490 4048.5 1440.5Q4161 1391 4232.5 1306.5Q4304 1222 4338 1115.0Q4372 1008 4372 893.0Q4372 794 4326.5 715.5Q4281 637 4191.5 591.5Q4102 546 3969 546.0ZM6611.97900390625 1115.1342468261719Q6633.51123046875 1109.5324401855469 6656.5 1103.5Q6727 1085 6800.5 1066.0Q6874 1047 6941 1028.5Q7008 1010 7058 995.0Q7120 977 7142 953.0Q7164 929 7164 898.0Q7164 881 7157 867.0Q7150 853 7139 843.0Q7126 832 7119.5 820.0Q7113 808 7104 774.0Q7086 707 7047 655.5Q7008 604 6945 575.0Q6882 546 6790 546.0Q6663 546 6559 592.0Q6455 638 6380 718.5Q6305 799 6264.5 905.0Q6224 1011 6224 1131.0Q6224 1233 6267 1314.5Q6310 1396 6397 1443.0Q6484 1490 6614 1490.0Q6772 1490 6886.5 1438.5Q7001 1387 7063 1311.0Q7125 1235 7125 1160.0Q7125 1136 7116.5 1114.5Q7108 1093 7084 1086.0Q7056 1078 7026.5 1094.5Q6997 1111 6953 1155.0Q6923 1185 6889.5 1204.5Q6856 1224 6821.5 1233.5Q6787 1243 6753 1243.0Q6683 1243 6646 1197.5Q6619.49853515625 1164.9104919433594 6611.97900390625 1115.1342468261719ZM2509 884.0Q2518 884 2528 881.5Q2538 879 2548 874.0Q2568 863 2579 859.5Q2590 856 2600 856.0Q2625 856 2627 880.5Q2629 905 2600 972.0L2503 1197.0Q2463 1289 2463 1355.0Q2463 1421 2507 1455.5Q2551 1490 2641 1490.0Q2730 1490 2796.5 1469.5Q2863 1449 2899.5 1412.5Q2936 1376 2936 1327.0Q2936 1305 2928 1286.5Q2920 1268 2911.5 1246.5Q2903 1225 2903 1196.0Q2903 1149 2911 1099.5Q2919 1050 2941 981.0Q2959 925 2971 894.5Q2983 864 2994 852.5Q3005 841 3017 841.0Q3028 841 3034 848.5Q3040 856 3040 872.0Q3040 903 3031.5 929.5Q3023 956 3023 986.0Q3023 1020 3048 1043.5Q3073 1067 3138 1067.0Q3197 1067 3252.5 1028.0Q3308 989 3343.5 921.5Q3379 854 3379 767.0Q3379 668 3334.5 611.0Q3290 554 3216 554.0Q3151 554 3092.5 589.0Q3034 624 2983 693.0Q2965.92041015625 716.1076049804688 2949.906982421875 742.9151611328125Q2955 711.4107055664062 2955 685.0Q2955 626 2920 590.0Q2885 554 2822 554.0Q2757 554 2692.5 578.0Q2628 602 2574 645.0Q2520 688 2484 745.0Q2450 798 2459 841.0Q2468 884 2509 884.0ZM7258 884.0Q7267 884 7277 881.5Q7287 879 7297 874.0Q7317 863 7328 859.5Q7339 856 7349 856.0Q7374 856 7376 880.5Q7378 905 7349 972.0L7252 1197.0Q7212 1289 7212 1355.0Q7212 1421 7256 1455.5Q7300 1490 7390 1490.0Q7479 1490 7545.5 1469.5Q7612 1449 7648.5 1412.5Q7685 1376 7685 1327.0Q7685 1305 7677 1286.5Q7669 1268 7660.5 1246.5Q7652 1225 7652 1196.0Q7652 1149 7660 1099.5Q7668 1050 7690 981.0Q7708 925 7720 894.5Q7732 864 7743 852.5Q7754 841 7766 841.0Q7777 841 7783 848.5Q7789 856 7789 872.0Q7789 903 7780.5 929.5Q7772 956 7772 986.0Q7772 1020 7797 1043.5Q7822 1067 7887 1067.0Q7946 1067 8001.5 1028.0Q8057 989 8092.5 921.5Q8128 854 8128 767.0Q8128 668 8083.5 611.0Q8039 554 7965 554.0Q7900 554 7841.5 589.0Q7783 624 7732 693.0Q7714.921875 716.1058959960938 7698.9072265625 742.9151611328125Q7704 711.4122314453125 7704 685.0Q7704 626 7669 590.0Q7634 554 7571 554.0Q7506 554 7441.5 578.0Q7377 602 7323 645.0Q7269 688 7233 745.0Q7199 798 7208 841.0Q7217 884 7258 884.0ZM4510 822.0Q4540 847 4542 880.0Q4544 913 4520 980.0L4486 1085.0Q4437 1226 4445 1315.5Q4453 1405 4509.5 1447.5Q4566 1490 4661 1490.0Q4751 1490 4825 1463.5Q4899 1437 4953 1393.5Q5007 1350 5036.5 1300.0Q5066 1250 5066 1203.0Q5066 1175 5053 1158.0Q5040 1141 5015 1141.0Q5000 1141 4987 1147.0Q4974 1153 4951 1173.0Q4928 1192 4909 1200.0Q4890 1208 4873 1208.0Q4836 1208 4824.5 1177.5Q4813 1147 4840 1059.0L4908.318359375 838.0H4990.0Q5064 838 5108 798.5Q5152 759 5152 692.0Q5152 622 5088 622.0H4975.15625Q4989.52783203125 575.689453125 4994.5 544.5Q5000 510 5000 485.0Q5000 441 4975.5 416.5Q4951 392 4906 392.0Q4866 392 4836 408.5Q4806 425 4778 458.0L4713 536.0Q4675 582 4646 596.5Q4617 611 4570 611.0H4559.0Q4500 611 4467.5 637.5Q4435 664 4435 710.0Q4435 740 4448 760.5Q4461 781 4488 804.0ZM3811 1296.0Q3796 1296 3784 1286.5Q3772 1277 3764.5 1254.0Q3757 1231 3757 1191.0Q3757 1147 3766 1088.5Q3775 1030 3791 969.0Q3807 908 3829.5 856.0Q3852 804 3878.5 772.0Q3905 740 3934 740.0Q3949 740 3961.5 749.5Q3974 759 3981 782.0Q3988 805 3988 845.0Q3988 889 3979 947.5Q3970 1006 3954 1067.0Q3938 1128 3916 1180.0Q3894 1232 3867 1264.0Q3840 1296 3811 1296.0ZM2008 807.0Q2023 807 2033.5 813.5Q2044 820 2049.5 835.5Q2055 851 2055 878.0Q2055 920 2044 973.5Q2033 1027 2013.5 1082.0Q1994 1137 1968 1184.0Q1942 1231 1912 1259.5Q1882 1288 1850 1288.0Q1827 1288 1812 1272.5Q1797 1257 1797 1220.0Q1797 1183 1809.5 1130.5Q1822 1078 1843 1022.0Q1864 966 1891.5 917.0Q1919 868 1949 837.5Q1979 807 2008 807.0ZM797.2879638671875 864.0H543.4847106933594L682 620.0Q735 526 775.5 470.5Q789.80810546875 450.892578125 803.3046875 434.40576171875Q802.9036254882812 481.5670166015625 802.5 530.0Q802 590 801 650.0Q800 710 799 768.0Q798.1441650390625 817.6389770507812 797.2879638671875 864.0ZM6616.27490234375 968.960693359375Q6617.9462890625 957.38818359375 6620 946.0Q6631 885 6650 837.0Q6669 789 6692.5 761.5Q6716 734 6742 734.0Q6769 734 6782 753.5Q6795 773 6795 808.0Q6795 859 6790 902.5Q6788.95458984375 911.5936279296875 6787.51708984375 920.1801147460938Q6757.07763671875 929.6383056640625 6718.5 940.5Q6668.77734375 954.4996337890625 6616.27490234375 968.960693359375Z"/>
+        <filter id="glow" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="62"/></filter>
+        <filter id="spill" x="-40%" y="-160%" width="180%" height="420%"><feGaussianBlur stdDeviation="230"/></filter>
+        <mask id="pen" maskUnits="userSpaceOnUse"><rect class="pen" x="-400" y="-500" width="9128" height="2691" fill="#fff"/></mask>
+      </defs>
+      <g mask="url(#pen)">
+        <use href="#sign" class="echo e2"/>
+        <use href="#sign" class="echo e1"/>
+        <use href="#sign" class="spill" filter="url(#spill)"/>
+        <use href="#sign" class="glass"/>
+        <use href="#sign" class="halo" filter="url(#glow)"/>
+        <use href="#sign" class="core"/>
+        <use href="#sign" class="split sr1"/>
+        <use href="#sign" class="split sc1"/>
+      </g>
+    </svg></h1>
+      <div class="board"><span class="sr">Now on the App Store</span><span class="words" aria-hidden="true"><b><span>N</span><span>o</span><span>w</span></b><b><span>o</span><span>n</span></b><b><span>t</span><span>h</span><span>e</span></b><b><span>A</span><span>p</span><span>p</span></b><b><span>S</span><span>t</span><span>o</span><span>r</span><span>e</span></b></span></div>
+  </div>
   <a class="down" href="#about"><span>Learn more</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></a>
 </header>
 
-<main class="info" id="about">
-  <div class="wrap">
-    <section class="intro">
-      <div>
-        <div class="app"><img src="/apple-touch-icon.png" alt="" width="56" height="56"><div><b>Abrother</b><span>For iPhone</span></div></div>
-        <h2>Stay on top of life, privately.</h2>
-      </div>
-      <div>
-        <p class="lede">Abrother keeps your journal, your plans and what you owe in one place. No account and no tracking. Everything you write stays on your iPhone.</p>
+<main id="about">
+  <section class="s70" aria-labelledby="s70-h">
+    <div class="era" aria-hidden="true"><span>’70s</span></div>
+    <div class="sun" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="s70-in">
+        <div class="badge"><img src="/apple-touch-icon.png" alt="" width="56" height="56"><div><b>Abrother</b><span>For iPhone</span></div></div>
+        <h2 id="s70-h">Stay on top of life, privately.</h2>
+        <p class="lede">Abrother keeps what you owe, your journal and your plans in one place. No account and no tracking. Everything you write stays on your iPhone.</p>
         <div class="cta"><a class="get" data-get href="https://apps.apple.com/app/id6762070187"><svg class="ico"><use href="#i-phone"/></svg><span>Download on the App Store</span></a><span class="req">Requires iOS 18.5 or later</span></div>
-        <p class="price"><b>Free for 14 days.</b> Then a one-time purchase of $14.99 keeps Abrother yours. No subscription, nothing renews.</p>
       </div>
-    </section>
+    </div>
+    <div class="stripes" aria-hidden="true"></div>
+  </section>
 
-    <ul class="spaces">
-      <li>
-        <svg class="ico"><use href="#i-book"/></svg>
-        <h3>Daily</h3>
-        <p>A private journal for your thoughts. Daily is never read by AI, not even on your iPhone.</p>
-        <ul><li>Notebooks, sections and subsections</li><li>Voice notes beside your writing</li><li>Protected notes behind Face ID</li></ul>
-      </li>
-      <li>
-        <svg class="ico"><use href="#i-bell"/></svg>
-        <h3>Reminder</h3>
-        <p>Write your plans in plain words. Abrother finds the times in them and reminds you gently.</p>
-        <ul><li>Understood on your iPhone</li><li>Updates on your Lock Screen</li><li>Up Next widget</li></ul>
-      </li>
-      <li>
-        <svg class="ico"><use href="#i-cal"/></svg>
-        <h3>Due</h3>
-        <p>Every bill, subscription and renewal in one list, with a heads-up before each date.</p>
-        <ul><li>Free trials, before they charge</li><li>Yearly renewals, a month ahead</li><li>Money you owe and are owed</li></ul>
-      </li>
-    </ul>
-
-    <section class="private" aria-labelledby="pv-h">
-      <div>
-        <h2 id="pv-h">Private by design.</h2>
-        <p>Your notes are yours. Abrother has no account to create and no server holding what you write.</p>
-      </div>
-      <ul class="facts">
-        <li><svg class="ico"><use href="#i-user"/></svg><b>No account</b><span>Open the app and start writing.</span></li>
-        <li><svg class="ico"><use href="#i-eye"/></svg><b>No tracking</b><span>No ads and no analytics.</span></li>
-        <li><svg class="ico"><use href="#i-face"/></svg><b>Face ID lock</b><span>Or a passcode, with a recovery code.</span></li>
-        <li><svg class="ico"><use href="#i-book"/></svg><b>AI-free journal</b><span>Daily is never read by AI.</span></li>
+  <section class="s80" aria-labelledby="s80-h">
+    <div class="era" aria-hidden="true"><span>’80s</span></div>
+    <div class="horizon" aria-hidden="true"></div>
+    <div class="wrap">
+      <h2 id="s80-h">Three spaces</h2>
+      <p class="sub">One app, three sides. Keep track of money, write for yourself, and get reminded of your plans.</p>
+      <ul class="tapes">
+        <li class="tape t-due">
+          <div class="shell" aria-hidden="true"><div class="label"><b>Due</b><i>bills, trials &amp; IOUs</i><div class="window"><span class="reel"></span><span class="reel"></span></div></div></div>
+          <h3 class="sr">Due</h3>
+          <p>Every bill, subscription and renewal in one list, with a heads-up before each date.</p>
+          <ul><li>Free trials, before they charge</li><li>Yearly renewals, a month ahead</li><li>Money you owe and are owed</li></ul>
+        </li>
+        <li class="tape t-daily">
+          <div class="shell" aria-hidden="true"><div class="label"><b>Daily</b><i>never read by AI</i><div class="window"><span class="reel"></span><span class="reel"></span></div></div></div>
+          <h3 class="sr">Daily</h3>
+          <p>A private journal for your thoughts. Daily is never read by AI, not even on your iPhone.</p>
+          <ul><li>Notebooks, sections and subsections</li><li>Voice notes beside your writing</li><li>Protected notes behind Face ID</li></ul>
+        </li>
+        <li class="tape t-rem">
+          <div class="shell" aria-hidden="true"><div class="label"><b>Reminder</b><i>write it, get reminded</i><div class="window"><span class="reel"></span><span class="reel"></span></div></div></div>
+          <h3 class="sr">Reminder</h3>
+          <p>Write your plans in plain words. Abrother finds the times in them and reminds you gently.</p>
+          <ul><li>Understood on your iPhone</li><li>Updates on your Lock Screen</li><li>Home and Lock Screen widgets</li></ul>
+        </li>
       </ul>
-    </section>
+    </div>
+  </section>
 
-    <footer>
-      <span>© 2026 Abrother</span>
-      <nav><a href="/privacy/">Privacy</a><a href="/support/">Support</a><span title="Ad maiorem Dei gloriam">A.M.D.G.</span></nav>
-    </footer>
-  </div>
+  <div class="static" aria-hidden="true"></div>
+  <section class="s90" aria-labelledby="s90-h">
+    <div class="era" aria-hidden="true"><span>’90s</span></div>
+    <div class="wrap">
+      <div class="vhs">
+        <div class="osd" aria-hidden="true"><span>PLAY ▶</span><span class="tc" id="tc">SP 0:00:00</span></div>
+        <h2 id="s90-h">Private by design.</h2>
+        <p>Your notes are yours. Abrother has no account to create and no server holding what you write.</p>
+        <ol class="menu">
+          <li><b>No account</b><span>Open the app and start writing.</span></li>
+          <li><b>No tracking</b><span>No ads and no analytics.</span></li>
+          <li><b>Face ID lock</b><span>Or a passcode, with a recovery code.</span></li>
+          <li><b>AI-free journal</b><span>Daily is never read by AI.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="admit" aria-labelledby="ad-h">
+    <div class="wrap">
+      <div class="ticket">
+        <div class="stub" aria-hidden="true"><span>ADMIT ONE</span></div>
+        <div class="body">
+          <h2 id="ad-h">Free for 14 days.</h2>
+          <p>Then a one-time purchase of $14.99 keeps Abrother yours. No subscription, nothing renews.</p>
+          <div class="cta"><a class="get" data-get href="https://apps.apple.com/app/id6762070187"><svg class="ico"><use href="#i-phone"/></svg><span>Download on the App Store</span></a></div>
+        </div>
+      </div>
+      <footer>
+        <span>© 2026 Abrother</span>
+        <nav><a href="/privacy/">Privacy</a><a href="/support/">Support</a><span title="Ad maiorem Dei gloriam">A.M.D.G.</span></nav>
+      </footer>
+    </div>
+  </section>
 </main>
 
 <dialog id="privacy" aria-labelledby="pv">
@@ -402,6 +536,12 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
 <script>
 // Light the sign a moment after the page opens.
 (function(){var n=document.getElementById('name');if(n)setTimeout(function(){n.classList.add('play')},350)})();
+</script>
+<script>
+// The VCR counter runs while the 90s screen is on view.
+(function(){var el=document.getElementById('tc');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var s=0,t=null,f=function(){s++;var h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;el.textContent='SP '+h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+  new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!t)t=setInterval(f,1000)}else{clearInterval(t);t=null}})}).observe(el)})();
 </script>
 </body>
 </html>
