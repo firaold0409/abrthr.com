@@ -308,6 +308,40 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
     { d: norm([0.5, 0.85, 0.2]),  c: [155, 123, 255] },  // violet, above
   ];
 
+  // The ball swings on its cord, so the room's lights are re-expressed in the ball's own
+  // (tilted) frame each frame: highlights stay put in the room while the mirrors move.
+  let lit = lights;
+  function tiltLights(th) {
+    const c = Math.cos(th), s = Math.sin(th);
+    lit = lights.map(L => ({ d: [L.d[0] * c - L.d[1] * s, L.d[0] * s + L.d[1] * c, L.d[2]], c: L.c }));
+  }
+
+  // The swing: a real pendulum. The ball hangs from the ceiling (the top of the room) and is
+  // taken to be a 1 m club mirror ball, which sets the cord length in metres from the layout.
+  // It obeys θ'' = −(g/L)·sin θ − 2γθ' (full nonlinear gravity, a little air drag), plus a
+  // very gentle push in step with its own motion, like a draught, that keeps it swinging
+  // about 8° each way instead of slowly coming to rest. Integrated in 2 ms steps.
+  const ballEl = document.querySelector('.ball');
+  const pend = { th: 8 * Math.PI / 180, om: 0, L: 1, g: 9.81, amp: 8 * Math.PI / 180, gamma: 1 / 90 };
+  function sizePend() {
+    const top = ballEl.offsetTop, W = ballEl.offsetWidth;
+    const metresPerPx = 1 / (0.92 * W);            // the sphere is 92% of its box
+    pend.L = (top + W / 2) * metresPerPx;          // ceiling to the ball's centre
+    ballEl.style.transformOrigin = `50% ${-top}px`;
+  }
+  function stepPend(dt) {
+    const p = pend, n = Math.max(1, Math.ceil(dt / 0.002)), h = dt / n;
+    const E0 = p.g * p.L * (1 - Math.cos(p.amp));
+    for (let i = 0; i < n; i++) {
+      const E = .5 * p.L * p.L * p.om * p.om + p.g * p.L * (1 - Math.cos(p.th));
+      const push = .35 * (E0 - E) / E0;            // > 0 adds energy, < 0 takes it away
+      const acc = -(p.g / p.L) * Math.sin(p.th) - 2 * p.gamma * p.om + push * p.om;
+      p.om += acc * h; p.th += p.om * h;           // semi-implicit Euler: no energy drift
+    }
+    ballEl.style.transform = `rotate(${p.th}rad)`;
+    tiltLights(p.th);
+  }
+
   // Mirror ball: a sphere of small square mirrors, each reflecting whichever light it faces.
   const ballCanvas = document.getElementById('ball');
   const bx = ballCanvas.getContext('2d');
@@ -328,7 +362,7 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
     const dn = nrm[0] * view[0] + nrm[1] * view[1] + nrm[2] * view[2];
     const r = [2 * dn * nrm[0] - view[0], 2 * dn * nrm[1] - view[1], 2 * dn * nrm[2] - view[2]];
     let col = [44, 30, 52], spark = 0;
-    for (const L of lights) {
+    for (const L of lit) {
       const a = r[0] * L.d[0] + r[1] * L.d[1] + r[2] * L.d[2];
       if (a > 0) {
         const w = Math.pow(a, 14);
@@ -346,10 +380,10 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
 
   let rot = 0, size = 0, dpr = 1;
   function sizeBall() {
-    const r = ballCanvas.getBoundingClientRect();
+    const w = ballCanvas.offsetWidth, hgt = ballCanvas.offsetHeight;   // layout size, unaffected by the swing
     dpr = Math.min(2, devicePixelRatio || 1);
-    size = r.width;
-    ballCanvas.width = Math.round(r.width * dpr); ballCanvas.height = Math.round(r.height * dpr);
+    size = w;
+    ballCanvas.width = Math.round(w * dpr); ballCanvas.height = Math.round(hgt * dpr);
   }
   function drawBall() {
     const W = ballCanvas.width, R = W * .46, cx = W / 2, cy = W / 2;
@@ -374,7 +408,10 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
       if (spark > 0) sparks.push([cx + n[0] * R, cy - n[1] * R, spark]);
     }
     // the sphere's own shading: light from upper left, falling to shadow at lower right
-    const sh = bx.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R * 1.02);
+    // (the key light is fixed in the room, so it counter-rotates with the swing too)
+    const kc = Math.cos(pend.th), ks = Math.sin(pend.th);
+    const kx = -.35 * kc - .4 * ks, ky = -(-.35 * ks + .4 * kc);
+    const sh = bx.createRadialGradient(cx + R * kx, cy + R * ky, R * .1, cx, cy, R * 1.02);
     sh.addColorStop(0, 'rgba(255,255,255,.10)'); sh.addColorStop(.55, 'rgba(12,6,16,0)'); sh.addColorStop(1, 'rgba(12,6,16,.62)');
     bx.beginPath(); bx.arc(cx, cy, R, 0, Math.PI * 2); bx.fillStyle = sh; bx.fill();
     // star glints where a mirror points straight at a light
@@ -422,7 +459,7 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
     }
   }
 
-  function resize() { sizeBall(); sizeSpecks(); drawBall(); drawSpecks(); }
+  function resize() { sizePend(); if (still) { pend.th = 0; ballEl.style.transform = ''; } else tiltLights(pend.th); sizeBall(); sizeSpecks(); drawBall(); drawSpecks(); }
   addEventListener('resize', resize);
   resize();
   let visible = true;
@@ -432,6 +469,7 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
     const tick = now => {
       const dt = Math.min(64, now - last); last = now;
       rot += dt * (2 * Math.PI / 48000); // one turn every 48 seconds
+      stepPend(dt / 1000);
       if (visible) { drawBall(); drawSpecks(); }
       requestAnimationFrame(tick);
     };
