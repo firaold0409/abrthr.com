@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..900,0..100,0..1&family=Geist:wght@400..700&family=Monoton&family=Permanent+Marker&family=Space+Grotesk:wght@400..700&family=VT323&display=swap" rel="stylesheet">
 <style>
-/* Top: the room, a turning mirror ball and the light it throws, untouched.
+/* Top: a 70s club in perspective around a turning, swinging mirror ball.
    Below: a walk down through the 70s, 80s and 90s. */
 :root{--room:#0c0610;--ink:#0a0a0a;--ink2:#4a4a4f;--ink3:#86868b;--line:#e6e6e9;--paper:#fff;--paper2:#f5f5f7;--sans:"Geist",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -30,7 +30,7 @@ a{color:inherit}
 .hero{position:relative;overflow:hidden;min-height:100svh;display:grid;place-items:center;align-content:center;gap:28px;padding:72px 24px 96px;color:#fff;text-align:center;
   background:radial-gradient(60% 55% at 50% 40%,#2a0f2c 0%,transparent 70%),radial-gradient(60% 50% at 10% 100%,#1f0b1c,transparent 70%),var(--room)}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-#specks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+#room{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ball{position:relative;width:min(60svh,78vw,560px);aspect-ratio:1}
 .ball::before{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:100vh;background:linear-gradient(transparent,rgb(201 185 214/.5))}
 .ball::after{content:"";position:absolute;inset:-18%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgb(255 79 168/.22),rgb(155 123 255/.08) 60%,transparent)}
@@ -190,7 +190,7 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
     </svg>
 
 <header class="hero">
-  <canvas id="specks" aria-hidden="true"></canvas>
+  <canvas id="room" aria-hidden="true"></canvas>
   <div class="ball" aria-hidden="true"><canvas id="ball"></canvas></div>
   <h1 class="sr">Abrother</h1>
   <a class="down" href="#about"><span>Learn more</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></a>
@@ -357,7 +357,8 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
   }
   const pt = (t, p, rot) => { const c = Math.cos(t); return [c * Math.sin(p + rot), Math.sin(t), c * Math.cos(p + rot)]; };
   const view = [0, 0, 1];
-  function shade(nrm) {
+  function shade(nrm) { return shadeWith(nrm, lit); }
+  function shadeWith(nrm, lit) {
     // reflect the view direction about the mirror's normal
     const dn = nrm[0] * view[0] + nrm[1] * view[1] + nrm[2] * view[2];
     const r = [2 * dn * nrm[0] - view[0], 2 * dn * nrm[1] - view[1], 2 * dn * nrm[2] - view[2]];
@@ -378,7 +379,7 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
     return { c: col.map(x => Math.min(255, x * k)), spark };
   }
 
-  let rot = 0, size = 0, dpr = 1;
+  let rot = 0, size = 0, dpr = 1, clock = 2.3;
   function sizeBall() {
     const w = ballCanvas.offsetWidth, hgt = ballCanvas.offsetHeight;   // layout size, unaffected by the swing
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -429,37 +430,1015 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
     bx.fillStyle = '#3a2c40'; bx.fillRect(cx - R * .07, cy - R - R * .06, R * .14, R * .08);
   }
 
-  // Specks: the reflections the ball throws onto the walls, drifting with its turn.
-  const sc = document.getElementById('specks');
-  const sx = sc.getContext('2d');
-  const specks = [];
-  const pal = [[255, 79, 168], [63, 227, 207], [255, 197, 82], [255, 138, 61], [155, 123, 255], [255, 240, 250]];
-  for (let i = 0; i < 70; i++) specks.push({ p: rand() * Math.PI * 2, y: rand(), r: 5 + rand() * 16, c: pal[Math.floor(rand() * pal.length)], a: .18 + rand() * .32 });
+  // =====================================================================================
+  // The club. The room around the ball is drawn in true perspective from a camera
+  // standing in it: everything is placed in metres (x across, y up, z away from you) and
+  // projected, so walls, floor, lights, the far mirror balls and every dancer share one
+  // vanishing point at the ball's centre. Everything that moves keeps time to one beat.
+  // =====================================================================================
+  const rc = document.getElementById('room'), rx = rc.getContext('2d');
   const hero = document.querySelector('.hero');
-  function sizeSpecks() { sc.width = Math.round(hero.clientWidth * dpr); sc.height = Math.round(hero.clientHeight * dpr); }
-  function drawSpecks() {
-    const W = sc.width, H = sc.height;
-    sx.clearRect(0, 0, W, H);
-    const b = ballCanvas.getBoundingClientRect();
-    const h = hero.getBoundingClientRect();
-    const ox = (b.left - h.left + b.width / 2) * dpr;
-    for (const s of specks) {
-      const ang = s.p + rot * 1.0;
-      const front = Math.cos(ang);
-      if (front < 0) continue;
-      const x = ox + Math.sin(ang) * W * .85;
-      const y = s.y * H;
-      const rr = s.r * dpr * (.6 + .4 * front);
-      const al = s.a * Math.pow(front, .7);
-      const g = sx.createRadialGradient(x, y, 0, x, y, rr);
-      g.addColorStop(0, `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${al})`);
-      g.addColorStop(.45, `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${al * .55})`);
-      g.addColorStop(1, `rgba(${s.c[0]},${s.c[1]},${s.c[2]},0)`);
-      sx.fillStyle = g; sx.beginPath(); sx.arc(x, y, rr, 0, Math.PI * 2); sx.fill();
+  const TAU = Math.PI * 2, BPM = 120;
+  const room = { a: 8, h: 5.6, eye: 2.1, zb: 38, zn: .4 };
+  let RW = 0, RH = 0, F = 1, VX = 0, VY = 0, zFloor = 2, kind = '', rdpr = 1;
+  const P = (x, y, z) => [VX + F * x / z, VY - F * (y - room.eye) / z];
+  const haze = z => 1 - Math.exp(-z / 24);
+  const ROOMC = [12, 6, 16];
+  const mix = (c, k) => c.map((v, i) => Math.round(v + (ROOMC[i] - v) * k));
+  const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+  const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+  const lerp = (p, q, r) => p + (q - p) * r;
+  const fract = v => v - Math.floor(v);
+  const mod = (v, m) => ((v % m) + m) % m;
+  const poly = (ctx, pts) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); };
+  const seg = (ctx, A, B) => { ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); };
+  const can = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
+  const PINK = [255, 79, 168], TEAL = [63, 227, 207], GOLD = [255, 197, 82], TANG = [255, 138, 61], VIOLET = [155, 123, 255], AMBER = [255, 168, 84];
+  const PALS = [PINK, TEAL, GOLD, VIOLET, TANG];
+  let cs = 1;
+  const crand = () => (cs = cs * 16807 % 2147483647) / 2147483647;
+  const pick = arr => arr[Math.floor(crand() * arr.length)];
+  const hash = (i, j, k) => fract(Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453);
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+  // Soft round light, pre-rendered once per colour and drawn as an image (cheap every frame).
+  const spriteCache = new Map();
+  function sprite(c) {
+    const key = c.join();
+    let s = spriteCache.get(key);
+    if (!s) {
+      s = can(64, 64); const g = s.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, rgba(c, 1)); gr.addColorStop(.18, rgba(c, .6)); gr.addColorStop(.5, rgba(c, .16)); gr.addColorStop(1, rgba(c, 0));
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); spriteCache.set(key, s);
+    }
+    return s;
+  }
+  function glow(ctx, c, x, y, r, a, sy = 1) {
+    if (a <= .004 || r < .4) return;
+    ctx.globalAlpha = Math.min(1, a); ctx.drawImage(sprite(c), x - r, y - r * sy, 2 * r, 2 * r * sy); ctx.globalAlpha = 1;
+  }
+
+  // Tileable smoke texture (fractal value noise), for the haze and for texture in the beams.
+  function noiseCanvas(N, floor) {
+    const c = can(N, N), g = c.getContext('2d'), img = g.createImageData(N, N), D = img.data;
+    const oct = [[4, .5], [8, .26], [16, .14], [32, .07]];
+    const lat = oct.map(([p]) => { const a = new Float32Array(p * p); for (let i = 0; i < a.length; i++) a[i] = crand(); return a; });
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      let v = 0;
+      for (let o = 0; o < oct.length; o++) {
+        const p = oct[o][0], L = lat[o], fx0 = x / N * p, fy0 = y / N * p, ix = Math.floor(fx0), iy = Math.floor(fy0), tx = ease(fx0 - ix), ty = ease(fy0 - iy);
+        const A = L[(iy % p) * p + ix % p], Bv = L[(iy % p) * p + (ix + 1) % p], Cv = L[((iy + 1) % p) * p + ix % p], Dv = L[((iy + 1) % p) * p + (ix + 1) % p];
+        v += oct[o][1] * lerp(lerp(A, Bv, tx), lerp(Cv, Dv, tx), ty);
+      }
+      const k = (y * N + x) * 4; D[k] = D[k + 1] = D[k + 2] = 255; D[k + 3] = (floor + (1 - floor) * clamp((v - .22) * 1.9, 0, 1)) * 255;
+    }
+    g.putImageData(img, 0, 0); return c;
+  }
+  cs = 31337;
+  const NOISE_FOG = noiseCanvas(128, 0), NOISE_BEAM = noiseCanvas(128, .28);
+  const fogTex = can(128, 128);
+  { const g = fogTex.getContext('2d'); g.drawImage(NOISE_FOG, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(150,80,170)'; g.fillRect(0, 0, 128, 128); }
+  function tileTex(g, tex, size, ox, oy, W, H) {
+    for (let x = -mod(ox, size); x < W; x += size) for (let y = -mod(oy, size); y < H; y += size) g.drawImage(tex, x, y, size, size);
+  }
+
+  // Drawing on a wall as if on paper pinned there: wall metres (u along the wall, v up) → screen,
+  // linearised around a point on the wall (good for things a metre or two across).
+  function onWall(ctx, xw, z0, y0, flip = 1) {
+    const o = P(xw, y0, z0), U = P(xw, y0, z0 + .25), V = P(xw, y0 + .25, z0);
+    ctx.setTransform((U[0] - o[0]) * 4 * flip, (U[1] - o[1]) * 4 * flip, -(V[0] - o[0]) * 4, -(V[1] - o[1]) * 4, o[0], o[1]);
+  }
+
+  // ---- layout: a wide screen sees down both sides; a tall one sees mostly floor and ceiling ----
+  const LAY = {
+    wide: { a: 8, fk: .36, count: 44, gap: 1.0, z0: 6.4, z1: 33, fl: [-5.9, 5.3], near: [[-3.1, 6.6], [3.4, 7.0], [-1.6, 7.6], [.5, 7.1], [1.9, 8.2]] },
+    tall: { a: 5.5, fk: .56, count: 32, gap: .92, z0: 5.4, z1: 33, fl: [-3.5, 2.9], near: [[-1.05, 4.3], [1.1, 4.7], [-.35, 5.6]] },
+  };
+  const BAR = { z0: 15, z1: 26, d: 1, top: 1.1 }, TRUSS = [7, 11, 17, 25];
+  const DJ = () => ({ x0: room.a - 3.4, x1: room.a - .2, z0: 19, z1: 24, rise: .45, tx0: room.a - 3.15, tx1: room.a - 2.5, tz0: 19.8, tz1: 23.2, top: 1.48 });
+  const SPK = [17.1, 24.6];
+
+  // ---- far mirror balls (each a real pendulum on its own cord) ----
+  const HANG = {
+    wide: [
+      { x: -5.4, y: 3.9, z: 10, R: .42, amp: 4.5, ph: .3, spin: 1.15 }, { x: 5.6, y: 4.1, z: 12.5, R: .42, amp: 3.5, ph: 2.1, spin: .9 },
+      { x: -6.4, y: 4.1, z: 18, R: .45, amp: 3, ph: 4.0, spin: 1.3 }, { x: 6.6, y: 3.9, z: 21, R: .45, amp: 4, ph: 1.2, spin: .8 },
+      { x: -7.1, y: 4.3, z: 28, R: .42, amp: 2.5, ph: 5.1, spin: 1.05 }, { x: 7.2, y: 4.4, z: 32, R: .42, amp: 3, ph: 3.3, spin: 1.2 },
+    ],
+    tall: [
+      { x: -2.05, y: 4.7, z: 9, R: .42, amp: 4.5, ph: .3, spin: 1.15 }, { x: 2.3, y: 4.85, z: 12, R: .42, amp: 3.5, ph: 2.1, spin: .9 },
+      { x: -2.3, y: 5.0, z: 16, R: .45, amp: 3, ph: 4.0, spin: 1.3 }, { x: 4.4, y: 4.2, z: 24, R: .45, amp: 4, ph: 1.2, spin: .8 },
+      { x: -4.5, y: 4.3, z: 28, R: .42, amp: 2.5, ph: 5.1, spin: 1.05 },
+    ],
+  };
+  let far = [];
+  function hang(k) {
+    far = HANG[k].map(b => { const L = room.h - b.y, A = b.amp * Math.PI / 180;
+      return { ...b, L, A, th: A * Math.cos(b.ph), om: -A * Math.sqrt(9.81 / L) * Math.sin(b.ph) }; });
+  }
+  function stepFar(dt) {
+    for (const b of far) {
+      const n = Math.max(1, Math.ceil(dt / .002)), h = dt / n, E0 = 9.81 * b.L * (1 - Math.cos(b.A));
+      for (let i = 0; i < n; i++) {
+        const E = .5 * b.L * b.L * b.om * b.om + 9.81 * b.L * (1 - Math.cos(b.th));
+        b.om += (-(9.81 / b.L) * Math.sin(b.th) - 2 * pend.gamma * b.om + .35 * (E0 - E) / E0 * b.om) * h;
+        b.th += b.om * h;
+      }
+    }
+  }
+  const farFacets = [];
+  { const ROWS2 = 16;
+    for (let i = 0; i < ROWS2; i++) {
+      const t0 = -Math.PI / 2 + Math.PI * i / ROWS2, t1 = -Math.PI / 2 + Math.PI * (i + 1) / ROWS2, tm = (t0 + t1) / 2;
+      const n = Math.max(6, Math.round(2 * ROWS2 * Math.cos(tm)));
+      for (let k = 0; k < n; k++) farFacets.push({ t0, t1, p0: 2 * Math.PI * k / n, p1: 2 * Math.PI * (k + 1) / n, tilt: (rand() - .5) * .08, tone: .8 + rand() * .32 });
+    } }
+  // Far balls are small and turn slowly, so each is rendered into its own little canvas a few
+  // times a second and drawn swinging every frame.
+  let frameNo = 0;
+  function renderFarBall(b, r, k) {
+    const S = Math.ceil(r * 2 + 4);
+    if (!b.spr) { b.spr = can(S, S); }
+    if (b.spr.width !== S) { b.spr.width = b.spr.height = S; }
+    const g = b.spr.getContext('2d'), X = S / 2, Y = S / 2;
+    g.clearRect(0, 0, S, S);
+    const c = Math.cos(b.th), s = Math.sin(b.th);
+    const myLit = lights.map(L => ({ d: [L.d[0] * c - L.d[1] * s, L.d[0] * s + L.d[1] * c, L.d[2]], c: L.c }));
+    const spin = rot * b.spin + b.ph;
+    g.beginPath(); g.arc(X, Y, r, 0, TAU); g.fillStyle = `rgb(${mix([20, 10, 22], k * .8)})`; g.fill();
+    const sparks = [];
+    for (const f of farFacets) {
+      const pm = (f.p0 + f.p1) / 2, tm = (f.t0 + f.t1) / 2, n = pt(tm + f.tilt, pm, spin);
+      if (n[2] <= .02) continue;
+      const dt = (f.t1 - f.t0) * .06, dp = (f.p1 - f.p0) * .06;
+      const q = [pt(f.t0 + dt, f.p0 + dp, spin), pt(f.t0 + dt, f.p1 - dp, spin), pt(f.t1 - dt, f.p1 - dp, spin), pt(f.t1 - dt, f.p0 + dp, spin)];
+      const sh = shadeWith(n, myLit), col = mix(sh.c.map(v => v * f.tone), k * .85);
+      g.beginPath(); q.forEach((v, i) => { const PX = X + v[0] * r, PY = Y - v[1] * r; i ? g.lineTo(PX, PY) : g.moveTo(PX, PY); });
+      g.closePath(); g.fillStyle = `rgb(${col})`; g.fill();
+      if (sh.spark > 0) sparks.push([X + n[0] * r, Y - n[1] * r, sh.spark]);
+    }
+    const gr = g.createRadialGradient(X - r * .35, Y - r * .4, r * .1, X, Y, r * 1.02);
+    gr.addColorStop(0, 'rgba(255,255,255,.08)'); gr.addColorStop(.55, 'rgba(12,6,16,0)'); gr.addColorStop(1, 'rgba(12,6,16,.6)');
+    g.beginPath(); g.arc(X, Y, r, 0, TAU); g.fillStyle = gr; g.fill();
+    g.globalCompositeOperation = 'lighter';
+    for (const [x, y, sp] of sparks) {
+      const L = r * .3 * (.5 + sp) * (1 - k * .6);
+      g.strokeStyle = `rgba(255,255,255,${.5 * sp * (1 - k)})`; g.lineWidth = rdpr * .8;
+      g.beginPath(); g.moveTo(x - L, y); g.lineTo(x + L, y); g.moveTo(x, y - L); g.lineTo(x, y + L); g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+    b.sprAt = frameNo;
+  }
+  function drawFarBall(b) {
+    const ox = b.x + b.L * Math.sin(b.th), oy = room.h - b.L * Math.cos(b.th);
+    const [X, Y] = P(ox, oy, b.z), r = F * b.R / b.z, k = haze(b.z), [hx, hy] = P(b.x, room.h, b.z);
+    rx.strokeStyle = `rgba(201,185,214,${.3 * (1 - k)})`; rx.lineWidth = Math.max(1, rdpr * .8);
+    seg(rx, [hx, hy], [X - Math.sin(b.th) * r, Y - Math.cos(b.th) * r]);
+    glow(rx, PINK, X, Y, r * 2.8, .14 * (1 - k));
+    if (!b.spr || frameNo - b.sprAt >= 3 || Math.abs(b.spr.width - Math.ceil(r * 2 + 4)) > 0) renderFarBall(b, r, k);
+    const S = b.spr.width;
+    rx.save(); rx.translate(X, Y); rx.rotate(b.th); rx.drawImage(b.spr, -S / 2, -S / 2); rx.restore();
+  }
+
+  // ---------------------------------------------------------------------------------
+  // Dancers. Each is a jointed body in 3D (pelvis, spine, neck, head, shoulders, elbows,
+  // wrists, hips, knees, ankles, toes), posed every frame by a routine that keeps time to
+  // the beat. Legs and arms are solved with two-bone IK from where the feet and hands
+  // should be, so feet stay planted and knees and elbows bend the way real ones do.
+  // The posed body is projected through the room's camera and drawn as one silhouette:
+  // tapered limbs, a torso whose width follows how far it is turned, hair and clothes
+  // that lag behind the body's motion.
+  // ---------------------------------------------------------------------------------
+  const v3 = {
+    add: (p, q) => [p[0] + q[0], p[1] + q[1], p[2] + q[2]],
+    sub: (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]],
+    mul: (p, k) => [p[0] * k, p[1] * k, p[2] * k],
+    dot: (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2],
+    len: p => Math.hypot(p[0], p[1], p[2]),
+    mix: (p, q, r) => [p[0] + (q[0] - p[0]) * r, p[1] + (q[1] - p[1]) * r, p[2] + (q[2] - p[2]) * r],
+    norm: p => { const l = Math.hypot(p[0], p[1], p[2]) || 1; return [p[0] / l, p[1] / l, p[2] / l]; },
+    rotY: (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c]; },
+    rotX: (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]; },
+    rotZ: (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]]; },
+  };
+
+  // Two-bone IK: the middle joint (knee or elbow) for a limb from root to target,
+  // bending toward the pole direction.
+  function ik2(root, target, l1, l2, pole) {
+    let d = v3.sub(target, root), dist = v3.len(d);
+    const far = (l1 + l2) * .998, near = Math.abs(l1 - l2) + .02;
+    if (dist > far) { d = v3.mul(d, far / dist); dist = far; target = v3.add(root, d); }
+    if (dist < near) { d = v3.mul(v3.norm(d), near); dist = near; target = v3.add(root, d); }
+    const dn = v3.mul(d, 1 / dist);
+    const a = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    const pp = v3.norm(v3.sub(pole, v3.mul(dn, v3.dot(pole, dn))));
+    return [v3.add(v3.add(root, v3.mul(dn, a)), v3.mul(pp, h)), target];
+  }
+
+  // ---- timing helpers (b is time in beats) ----
+  const bounceE = b => Math.pow(.5 + .5 * Math.cos(TAU * b), 1.6);          // 1 on each beat: knees give
+  const swingE = b => Math.sin(Math.PI * b);                                 // weight right on 1, left on 2
+  const hitAt = (b, at, per) => { const f = mod(b - at, per); return f < 1 ? Math.exp(-f * 5.5) : 0; };
+  const win = (c, a, b, ein = .35, eout = .45) => ease((c - a) / ein) * (1 - ease((c - b) / eout));   // 0→1→0 window
+  const A3 = (side, out, y, z) => [side * out, y, z];                        // hand target, mirrored by side
+  
+
+  // feet planted, weight rocking: the unweighted heel lifts
+  const plant = (w, sw, lift, z = 0) => [[-w, Math.max(0, sw) * lift, z], [w, Math.max(0, -sw) * lift, -z * .6]];
+  // step-touch: step right, touch, step left, touch (one cycle per four beats)
+  const ST = [[-.21, .21], [.07, .21], [-.21, .21], [-.21, -.07]], STW = [.1, .15, -.1, -.15];
+  function stepTouch(b, s = 1) {
+    const i = mod(Math.floor(b), 4), f = fract(b), pv = ST[(i + 3) % 4], cu = ST[i], e = ease(f / .45);
+    const arc = Math.sin(Math.PI * clamp(f / .45, 0, 1)) * .075;
+    const movingL = pv[0] !== cu[0], touch = i === 1 ? 0 : i === 3 ? 1 : -1;
+    return {
+      f: [[lerp(pv[0], cu[0], e) * s, (movingL ? arc : 0) + (touch === 0 ? .02 : 0), touch === 0 ? .03 : 0],
+          [lerp(pv[1], cu[1], e) * s, (!movingL ? arc : 0) + (touch === 1 ? .02 : 0), touch === 1 ? .03 : 0]],
+      wx: lerp(STW[(i + 3) % 4], STW[i], ease(f / .6)) * s,
+    };
+  }
+
+  // ---- routines: each returns the body's pose for this moment ----
+  // f: feet [x, lift, z]; pel: [x, drop, z, yaw, roll]; ch: chest [yaw, roll, pitch]; hd: [nod, tilt, turn]
+  // sh: shoulder shrug; hn: hand targets relative to the base of the neck, in the chest's frame
+  // el: elbow pole hints; spin: whole-body turn; hold: what each hand carries
+  const MOVES = {
+    snap(b, d) {        // step-touch, snapping on 2 and 4
+      const st = stepTouch(b), bo = bounceE(b), sw = swingE(b), e = d.en, sn = hitAt(b, 1, 2);
+      return { f: st.f, pel: [st.wx * e, -.035 * bo * e - .02, 0, .12 * sw * e, -.06 * sw * e], ch: [-.2 * sw * e, .05 * sw * e, .05],
+        hd: [.14 * bo * e - .03, .06 * sw, 0], sh: [.03 * sn, .03 * sn],
+        hn: [A3(-1, .24 + .07 * sw, -.13 + .07 * sn, .2), A3(1, .24 - .07 * sw, -.13 + .07 * sn, .2)] };
+    },
+    point(b, d) {       // the disco point: up and out, then down and across
+      const up = (Math.floor(b) & 1) === 0, k = ease(fract(b) / .28), bo = bounceE(b), e = d.en;
+      const hi = A3(1, .52, .44, .16), lo = A3(1, -.16, -.42, .28);
+      const R = up ? v3.mix(lo, hi, k) : v3.mix(hi, lo, k), pop = up ? lerp(-1, 1, k) : lerp(1, -1, k);
+      return { f: plant(.16, pop, .035), pel: [.06 * pop * e, -.03 * bo - .02, 0, -.12 * pop, -.08 * pop * e],
+        ch: [.14 * pop, .07 * pop, .02], hd: [-.12 * pop + .02, .1 * pop, .18 * pop], sh: [0, .025 * Math.max(0, pop)],
+        hn: [A3(-1, .28, -.31, -.05), R], el: [[-1, .15, -.35], null] };
+    },
+    roll(b, d) {        // the hustle: forearms rolling round each other, then a point
+      const st = stepTouch(b), bo = bounceE(b), sw = swingE(b), c = mod(b, 8), th = TAU * b;
+      const C = [0, -.22, .31], r = .075;
+      let L = v3.add(C, [r * Math.cos(th) - .035, r * Math.sin(th), 0]), R = v3.add(C, [-r * Math.cos(th) + .035, -r * Math.sin(th), 0]);
+      const t = win(c, 6, 7.55, .3, .4);
+      R = v3.mix(R, A3(1, .48, .46, .12), t); L = v3.mix(L, A3(-1, .28, -.31, -.05), t);
+      return { f: st.f, pel: [st.wx * d.en, -.03 * bo - .02, 0, .1 * sw, -.05 * sw], ch: [-.12 * sw + .12 * t, .04 * sw + .05 * t, .08 * (1 - t)],
+        hd: [.12 * bo - .14 * t, .04 * sw, .2 * t], sh: [0, 0], hn: [L, R], el: [t > .5 ? [-1, .15, -.35] : null, null] };
+    },
+    clap(b, d) {        // hands up, clapping on 2 and 4
+      const bo = bounceE(b), sw = swingE(b), cl = hitAt(b, 1, 2), hx = .045 + .15 * (1 - cl);
+      return { f: plant(.13, sw, .03), pel: [.05 * sw * d.en, -.03 * bo - .015, 0, .06 * sw, -.07 * sw], ch: [-.06 * sw, .08 * sw, -.05],
+        hd: [-.1 + .09 * bo, .07 * sw, 0], sh: [.025, .025],
+        hn: [[-hx + .09 * sw, .41 + .03 * bo, .13], [hx + .09 * sw, .41 + .03 * bo, .13]], el: [[-1, .5, -.2], [1, .5, -.2]] };
+    },
+    pump(b, d) {        // fist pumping on every beat
+      const bo = bounceE(b), up = Math.pow(.5 + .5 * Math.cos(TAU * b), .7), sw = swingE(b);
+      return { f: plant(.15, sw, .04), pel: [.03 * sw, -.06 * bo - .02, 0, .06 * sw, -.03 * sw], ch: [.18, .02 * sw, .12 * bo],
+        hd: [.24 * bo - .06, .03 * sw, 0], sh: [0, .03 * up],
+        hn: [A3(-1, .2, -.31, .25), v3.mix(A3(1, .22, -.02, .32), A3(1, .1, .44, .15), up)], el: [null, [1, .25, -.4]] };
+    },
+    shimmy(b, d) {      // shoulders shaking, knees low
+      const q = Math.sin(TAU * b * 2), bo = bounceE(b), sw = swingE(b);
+      return { f: plant(.2, sw * .3, .02), pel: [.025 * sw, -.085 - .02 * bo, 0, .05 * sw, 0], ch: [.24 * q * d.en, 0, -.12],
+        hd: [.04, .05 * q, -.14 * q], sh: [.04 * Math.max(0, q), .04 * Math.max(0, -q)],
+        hn: [A3(-1, .46, -.35, .15), A3(1, .46, -.35, .15)] };
+    },
+    groove(b, d) {      // loose and easy; every eight counts a hand goes up
+      const bo = bounceE(b), sw = swingE(b), c = mod(b + d.off * 8, 8), raise = win(c, 4, 6.3, .4, .5);
+      let R = A3(1, .23 - .06 * sw, -.33 + .03 * bo, .2), L = A3(-1, .23 + .06 * sw, -.33 + .03 * bo, .2);
+      R = v3.mix(R, A3(1, .15, .45, .12), raise);
+      return { f: plant(.13, sw, .035), pel: [.065 * sw * d.en, -.035 * bo - .02, 0, .15 * sw, -.09 * sw * d.en], ch: [-.15 * sw, .06 * sw, .06],
+        hd: [.15 * bo - .12 * raise, .08 * sw, 0], sh: [0, 0], hn: [L, R] };
+    },
+    wave(b, d) {        // both arms up, swaying slowly
+      const sw = Math.sin(Math.PI * b / 2), bo = bounceE(b);
+      return { f: plant(.14, sw, .03), pel: [.07 * sw * d.en, -.03 * bo - .015, 0, .05 * sw, -.09 * sw], ch: [0, .12 * sw, -.06],
+        hd: [-.12 + .07 * bo, .1 * sw, 0], sh: [.02, .02],
+        hn: [[-.3 + .2 * sw, .42, .06], [.3 + .2 * sw, .42, .06]], el: [[-1, .4, -.2], [1, .4, -.2]] };
+    },
+    drink(b, d) {       // standing with a drink; a sip every few bars
+      const c = mod(b + d.off * 16, 16), sip = win(c, 8, 10, .8, .8), sw = Math.sin(Math.PI * b / 4), bo = bounceE(b);
+      const R = v3.mix(A3(1, .07, -.27, .22), A3(1, -.03, .09, .14), sip);
+      return { f: plant(.11, sw, .015), pel: [.04 * sw, -.012 * bo, 0, .05 * sw, -.05 * sw], ch: [0, .03 * sw, .02],
+        hd: [.06 * bo - .28 * sip, .05 * sw, d.look || 0], sh: [0, 0], hn: [A3(-1, .19, -.53, -.02), R], hold: [null, 'glass'] };
+    },
+    talk(b, d) {        // in conversation, one hand talking
+      const c = mod(b + d.off * 8, 8), g = Math.sin(TAU * b * .5 + d.off * 6), gest = Math.max(0, Math.sin(Math.PI * c / 4));
+      const L = v3.mix(A3(-1, .19, -.53, -.02), A3(-1, .14 + .07 * g, -.22 + .06 * g, .3), gest);
+      return { f: plant(.11, .25 * g, .01), pel: [.02 * g, -.01, 0, 0, -.03 * g], ch: [.06 * g, 0, .05],
+        hd: [.07 * Math.sin(TAU * b), .1 * g, d.look || 0], sh: [0, .02 * gest], hn: [L, A3(1, .07, -.27, .22)], hold: [null, 'glass'] };
+    },
+    dj(b, d) {          // one ear in the headphones, one hand on the deck; a hand in the air at the drop
+      const bo = bounceE(b), c = mod(b, 16), lift = win(c, 12, 14, .4, .5);
+      const deck = v3.add(A3(-1, .1, -.27, .4), [.06 * Math.sin(TAU * b * .5), 0, 0]);
+      return { f: plant(.15, swingE(b), .02), pel: [.02 * swingE(b), -.04 * bo - .02, 0, 0, 0], ch: [.12, .03 * swingE(b), .2 - .15 * lift],
+        hd: [.28 * bo - .05 - .2 * lift, .1, -.2], sh: [0, 0], hn: [v3.mix(deck, A3(-1, .12, .46, .14), lift), A3(1, .095, .15, .01)],
+        el: [[-1, -.5, -.6], [1, .7, -.1]], phones: true };
+    },
+    bartend(b, d) {     // shaking a cocktail, then pouring it
+      const c = mod(b + d.off * 16, 16), shake = c < 8, s = Math.sin(TAU * b * 2);
+      let R, L;
+      if (shake) { R = A3(1, .21, .13 + .07 * s, .14); L = A3(1, .1, .06 + .07 * s, .21); }
+      else { const pour = ease((c - 8) / .6); R = v3.mix(A3(1, .21, .13, .14), A3(1, .02, -.2, .42), pour); L = A3(-1, .05, -.3, .38); }
+      return { f: plant(.12, 0, 0), pel: [0, -.015 * bounceE(b), 0, 0, 0], ch: [shake ? .1 : 0, 0, shake ? 0 : .25],
+        hd: [shake ? .06 : .32, 0, 0], sh: [0, shake ? .03 * s : 0], hn: [L, R], hold: [null, 'shaker'] };
+    },
+    seated(b, d) {      // perched on a bar stool, feet on the rung
+      const bo = bounceE(b), sw = swingE(b);
+      return { f: [[-.11, .3, .27], [.13, .3, .31]], pel: [0, -.17, .02, .05 * sw, -.03 * sw], ch: [-.06 * sw, .04 * sw, .1],
+        hd: [.1 * bo, .05 * sw, d.look || 0], sh: [0, 0], hn: [A3(-1, .13, -.43, .33), A3(1, .07, -.28, .25)], hold: [null, 'glass'] };
+    },
+    bump(b, d) {        // side by side, hips meet on 3
+      const g = MOVES.groove(b, d), c = mod(b, 4), h = Math.sin(Math.PI * clamp((c - 1.55) / .9, 0, 1)) * d.side;
+      g.pel[0] += .13 * h; g.pel[4] -= .14 * h; g.ch[1] += .1 * h; g.hd[1] -= .1 * h; return g;
+    },
+    lead(b, d) {        // leads a turn: hand up over the partner's head
+      const g = MOVES.groove(b, d), u = mod(b + .5, 8), r = win(u, 0, 2.4, .4, .4);
+      g.hn[0] = v3.mix(g.hn[0], [-.02, .47, .4], r); g.el = [[-1, .4, -.2], null]; g.hd[0] -= .1 * r; return g;
+    },
+    follow(b, d) {      // turns under the partner's hand, dress flaring
+      const g = MOVES.groove(b, d), u = mod(b + .5, 8), r = win(u, 0, 2.4, .4, .4), sp = clamp((u - .45) / 1.9, 0, 1);
+      g.spin = TAU * ease(sp) * d.side; g.hn[1] = v3.mix(g.hn[1], [.02, .47, .16], r); g.el = [null, [1, .4, -.2]];
+      if (r > .01) g.f = plant(lerp(.13, .06, r), 0, .03 * r); return g;
+    },
+  };
+
+  // ---- bodies ----
+  const BUILD = {
+    m: { sh: .182, ch: [.175, .12], wa: [.145, .1], hp: [.152, .108], th: [.09, .056], ca: .058, nk: .055, hd: [.093, .115], ua: [.058, .043], fa: [.043, .03] },
+    f: { sh: .16, ch: [.152, .112], wa: [.115, .088], hp: [.175, .12], th: [.094, .054], ca: .054, nk: .046, hd: [.088, .108], ua: [.048, .036], fa: [.036, .027] },
+  };
+
+  // Pose one dancer: local skeleton → world → screen. Returns joints {X, Y, s} (s = px per metre).
+  function solveDancer(d, beat, dt) {
+    const sp = MOVES[d.move](d.half ? (beat + d.off) * .5 : beat + d.off, d);
+    const B = BUILD[d.sex], sc = d.hgt;
+    const pel = [sp.pel[0], .95 + sp.pel[1], sp.pel[2]], yawP = sp.pel[3], rollP = sp.pel[4];
+    const ch = sp.ch, yawC = yawP + ch[0];
+    // legs
+    const J = {};
+    const hips = [-1, 1].map(s => v3.add(pel, v3.rotY(v3.rotZ([s * .095, 0, 0], rollP), yawP)));
+    const ank = [], kne = [], toe = [];
+    for (let i = 0; i < 2; i++) {
+      const s = i ? 1 : -1, f = sp.f[i], at = [f[0], .075 + f[1], f[2]];
+      const fy = yawP * .5 + s * .12;
+      const [k, a] = ik2(hips[i], at, .44, .43, v3.rotY([s * .18, 0, 1], fy));
+      kne.push(k); ank.push(a);
+      toe.push(v3.add(a, v3.rotY([s * .02, -.05 - Math.min(.05, f[1] * .5), .17], fy)));
+    }
+    // spine, neck, head
+    const chest = v3.add(pel, v3.rotY(v3.rotX(v3.rotZ([0, .31, 0], ch[1]), ch[2]), yawC));
+    const neck = v3.add(chest, v3.rotY(v3.rotX(v3.rotZ([0, .2, 0], ch[1] * 1.2), ch[2] * 1.1), yawC));
+    const hd = sp.hd, yawH = yawC + hd[2];
+    const head = v3.add(neck, v3.rotY(v3.rotX(v3.rotZ([0, .155, .02], hd[1] + ch[1] * .5), hd[0] + ch[2] * .4), yawH));
+    // arms
+    const shs = [-1, 1].map((s, i) => v3.add(neck, v3.rotY([s * B.sh, -.05 + (sp.sh ? sp.sh[i] : 0), -.01], yawC)));
+    const elb = [], wri = [], hnd = [];
+    for (let i = 0; i < 2; i++) {
+      const s = i ? 1 : -1, tgt = v3.add(neck, v3.rotY(sp.hn[i], yawC));
+      const pole = v3.rotY((sp.el && sp.el[i]) || [s * .4, -1, -.3], yawC);
+      const [e, w] = ik2(shs[i], tgt, .29, .26, pole);
+      elb.push(e); wri.push(w); hnd.push(v3.add(w, v3.mul(v3.norm(v3.sub(w, e)), .06)));
+    }
+    // to the world: scale, turn to face, place
+    const psi = d.yaw + (sp.spin || 0), cp = Math.cos(psi), spn = Math.sin(psi);
+    const W = p => [d.x + (p[0] * cp + p[2] * spn) * sc, d.y0 + p[1] * sc, d.z + (p[0] * spn - p[2] * cp) * sc];
+    const S = p => { const w = W(p), q = P(w[0], w[1], w[2]); return { X: q[0], Y: q[1], s: F / w[2] * sc, w }; };
+    Object.assign(J, {
+      pel: S(pel), chest: S(chest), neck: S(neck), head: S(head),
+      hip: hips.map(S), knee: kne.map(S), ank: ank.map(S), toe: toe.map(S),
+      sh: shs.map(S), elb: elb.map(S), wri: wri.map(S), hand: hnd.map(S),
+      waist: S(v3.mix(pel, chest, .45)), low: S(v3.add(pel, [0, -.12, 0])),
+      floor: P(d.x, d.y0, d.z),
+    });
+    J.yawP = psi + yawP; J.yawC = psi + yawC; J.yawH = psi + yawH; J.psi = psi;
+    J.hold = sp.hold; J.phones = sp.phones;
+    // follow-through for hair and skirts: positions that lag behind the body
+    const hw = J.head.w, pw = J.pel.w;
+    if (!d.lagH) { d.lagH = hw.slice(); d.lagP = pw.slice(); d.lastSpin = sp.spin || 0; }
+    const kk = 1 - Math.exp(-dt * 9);
+    for (let i = 0; i < 3; i++) { d.lagH[i] += (hw[i] - d.lagH[i]) * kk; d.lagP[i] += (pw[i] - d.lagP[i]) * kk; }
+    J.lagH = v3.sub(d.lagH, hw); J.lagP = v3.sub(d.lagP, pw);
+    const spinV = dt > 0 ? ((sp.spin || 0) - d.lastSpin) / dt : 0; d.lastSpin = sp.spin || 0;
+    d.flare = lerp(d.flare || 0, clamp(Math.abs(spinV) / 9, 0, 1), 1 - Math.exp(-dt * 6));
+    return J;
+  }
+
+  // ---- silhouette building ----
+  // Every shape is added with the same winding, so filling with the non-zero rule unites them.
+  const orient = pts => { let a = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; } return a < 0 ? pts.reverse() : pts; };
+  function capsule(path, A, B, ra, rb) {
+    const dx = B.X - A.X, dy = B.Y - A.Y, d = Math.hypot(dx, dy);
+    if (d < Math.abs(ra - rb) + .01) { const C = ra > rb ? A : B, r = Math.max(ra, rb); path.moveTo(C.X + r, C.Y); path.arc(C.X, C.Y, r, 0, TAU); return; }
+    const th = Math.atan2(dy, dx), ph = Math.asin(clamp((ra - rb) / d, -1, 1));
+    const a0 = th + Math.PI / 2 + ph;
+    path.moveTo(A.X + ra * Math.cos(a0), A.Y + ra * Math.sin(a0));
+    path.arc(A.X, A.Y, ra, a0, th + 1.5 * Math.PI - ph);
+    path.arc(B.X, B.Y, rb, th - Math.PI / 2 - ph, th + Math.PI / 2 + ph);
+    path.closePath();
+  }
+  function circle(path, x, y, r) { path.moveTo(x + r, y); path.arc(x, y, r, 0, TAU); }
+  function smooth(path, pts) {
+    orient(pts);
+    const n = pts.length, m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    let s = m(pts[n - 1], pts[0]); path.moveTo(s[0], s[1]);
+    for (let i = 0; i < n; i++) { const e = m(pts[i], pts[(i + 1) % n]); path.quadraticCurveTo(pts[i][0], pts[i][1], e[0], e[1]); }
+    path.closePath();
+  }
+  const ellW = (wd, rel) => Math.hypot(wd[0] * Math.cos(rel), wd[1] * Math.sin(rel));
+  const at = (J, dx, dy) => ({ X: J.X + dx * J.s, Y: J.Y - dy * J.s, s: J.s });
+
+  function buildBody(d, J) {
+    const path = new Path2D(), B = BUILD[d.sex], s = J.pel.s;
+    // legs and feet
+    for (let i = 0; i < 2; i++) {
+      const hp = J.hip[i], kn = J.knee[i], an = J.ank[i];
+      capsule(path, hp, kn, B.th[0] * 1.12 * s, B.th[1] * s);
+      if (d.cloth === 'flare') { capsule(path, kn, an, .058 * s, .112 * s); capsule(path, an, J.toe[i], .05 * s, .03 * s); }
+      else {
+        const calf = { X: lerp(kn.X, an.X, .32), Y: lerp(kn.Y, an.Y, .32) };
+        capsule(path, kn, calf, B.th[1] * s * .97, B.ca * s); capsule(path, calf, an, B.ca * s, .035 * s);
+        capsule(path, an, J.toe[i], .04 * s, .029 * s);
+      }
+    }
+    // torso: shoulders, chest, waist, hips, each as wide as it looks from here
+    const N = J.neck, SL = J.sh[0].X < J.sh[1].X ? J.sh[0] : J.sh[1], SR = SL === J.sh[0] ? J.sh[1] : J.sh[0];
+    const relC = J.yawC, relP = J.yawP, relW = (relC + relP) / 2;
+    const C = { X: lerp(N.X, J.pel.X, .3), Y: lerp(N.Y, J.pel.Y, .3) }, Wst = { X: lerp(N.X, J.pel.X, .68), Y: lerp(N.Y, J.pel.Y, .68) };
+    const eC = ellW(B.ch, relC) * s, eW = ellW(B.wa, relW) * s, eH = ellW(B.hp, relP) * s, nk = B.nk * s;
+    const tor = [
+      [N.X - nk, N.Y + .01 * s], [SL.X + .03 * s, SL.Y - .045 * s], [SL.X - .03 * s, SL.Y + .005 * s], [C.X - eC, C.Y],
+      [Wst.X - eW, Wst.Y], [J.pel.X - eH * 1.04, J.pel.Y + .05 * s], [J.low.X - eH * .62, J.low.Y + .02 * s], [J.low.X + eH * .62, J.low.Y + .02 * s],
+      [J.pel.X + eH * 1.04, J.pel.Y + .05 * s], [Wst.X + eW, Wst.Y], [C.X + eC, C.Y], [SR.X + .03 * s, SR.Y + .005 * s], [SR.X - .03 * s, SR.Y - .045 * s], [N.X + nk, N.Y + .01 * s],
+    ];
+    smooth(path, tor);
+    // skirt
+    if (d.cloth === 'dress') {
+      const lag = J.lagP, fl = (d.flare || 0) * .16, hemY = .5;
+      const hc = P(J.pel.w[0] + lag[0] * 1.3, J.pel.w[1] - hemY + .02, J.pel.w[2] + lag[2]);
+      const hem = { X: hc[0], Y: hc[1] }, hw = (.27 + fl) * s, ht = fl * .5 * s;
+      const hp = .98 * eH, mx = (J.pel.X + hem.X) / 2, my = (J.pel.Y + hem.Y) / 2, mw = (hp + hw) / 2;
+      smooth(path, [[Wst.X - eW * .95, Wst.Y], [J.pel.X - hp, J.pel.Y + .02 * s], [mx - mw, my], [hem.X - hw, hem.Y - ht], [hem.X - hw * 1.01, hem.Y - ht + .012 * s], [hem.X, hem.Y + .02 * s],
+        [hem.X + hw * 1.01, hem.Y - ht + .012 * s], [hem.X + hw, hem.Y - ht], [mx + mw, my], [J.pel.X + hp, J.pel.Y + .02 * s], [Wst.X + eW * .95, Wst.Y]]);
+    }
+    // arms
+    for (let i = 0; i < 2; i++) {
+      circle(path, J.sh[i].X, J.sh[i].Y + .005 * s, B.ua[0] * 1.12 * s);
+      capsule(path, J.sh[i], J.elb[i], B.ua[0] * s, B.ua[1] * s);
+      capsule(path, J.elb[i], J.wri[i], B.fa[0] * s, B.fa[1] * s);
+      capsule(path, J.wri[i], J.hand[i], .03 * s, .036 * s);
+      const hold = J.hold && J.hold[i], H = J.hand[i];
+      if (hold === 'glass') { path.moveTo(H.X - .03 * s, H.Y + .01 * s); path.lineTo(H.X - .045 * s, H.Y - .1 * s); path.lineTo(H.X + .045 * s, H.Y - .1 * s); path.lineTo(H.X + .03 * s, H.Y + .01 * s); path.closePath(); }
+      if (hold === 'shaker') capsule(path, { X: H.X, Y: H.Y + .02 * s }, { X: H.X + .02 * s, Y: H.Y - .17 * s }, .038 * s, .03 * s);
+    }
+    // neck and head
+    const Hd = J.head, hs = Hd.s;
+    capsule(path, N, { X: lerp(N.X, Hd.X, .7), Y: lerp(N.Y, Hd.Y, .7) }, nk, nk * .9);
+    const tilt = Math.atan2(Hd.X - N.X, N.Y - Hd.Y);
+    path.moveTo(Hd.X + B.hd[0] * hs, Hd.Y); path.ellipse(Hd.X, Hd.Y, B.hd[0] * hs, B.hd[1] * hs, tilt, 0, TAU);
+    // hair, hats, headphones
+    const back = -Math.sin(J.yawH), lag = J.lagH;
+    const up = (dx, dy) => [Hd.X + dx * hs, Hd.Y - dy * hs];
+    switch (d.hair) {
+      case 'afro': circle(path, Hd.X + back * .02 * hs, Hd.Y - .035 * hs, .162 * hs); break;
+      case 'long': smooth(path, [up(-.1, .07), up(0, .135), up(.1, .07), up(.122 + lag[0] * .4, -.12), [Hd.X + (.11 + lag[0] * 1.1) * hs, Hd.Y + (.29 - lag[1]) * hs], [Hd.X + (-.11 + lag[0] * 1.1) * hs, Hd.Y + (.29 - lag[1]) * hs], up(-.122 + lag[0] * .4, -.12)]); break;
+      case 'pony': { const r0 = { X: Hd.X + back * .085 * hs, Y: Hd.Y - .05 * hs }, r1 = { X: r0.X + (back * .07 + lag[0] * 1.6) * hs, Y: r0.Y + (.2 - lag[1]) * hs }; capsule(path, r0, r1, .045 * hs, .02 * hs); break; }
+      case 'bun': circle(path, Hd.X + back * .05 * hs, Hd.Y - .11 * hs, .058 * hs); break;
+      case 'hat': { path.moveTo(Hd.X + .18 * hs, Hd.Y - .08 * hs); path.ellipse(Hd.X, Hd.Y - .08 * hs, .18 * hs, .032 * hs, tilt, 0, TAU);
+        smooth(path, [up(-.1, .08), up(-.085, .19), up(0, .17), up(.085, .19), up(.1, .08)]); break; }
+      case 'bob': smooth(path, [up(-.115, .03), up(-.1, .1), up(0, .14), up(.1, .1), up(.115, .03), up(.11, -.08), up(-.11, -.08)]); break;
+    }
+    if (J.phones) {
+      const ex = Math.cos(J.yawH) * .1 * hs;
+      circle(path, Hd.X - ex, Hd.Y + .005 * hs, .048 * hs); circle(path, Hd.X + ex, Hd.Y + .005 * hs, .048 * hs);
+    }
+    return path;
+  }
+
+
+  // ---- who's here ----
+  let crowd = [], backstage = [], front = [];
+  const LOOKS = { m: ['afro', 'afro', 'short', 'hat', 'short', 'afro'], f: ['long', 'long', 'afro', 'pony', 'bob', 'bun'] };
+  function person(o) {
+    const sex = o.sex || (crand() < .5 ? 'f' : 'm');
+    return Object.assign({ sex, hgt: (sex === 'f' ? .95 : 1.01) + (crand() - .5) * .08, hair: pick(LOOKS[sex]),
+      cloth: sex === 'f' ? (crand() < .62 ? 'dress' : 'flare') : (crand() < .45 ? 'flare' : ''),
+      off: (crand() - .5) * .12, en: .75 + crand() * .45, side: 1, look: 0, y0: 0, rim: pick(PALS), yaw: 0 }, o);
+  }
+  const faceTo = (x, z, tx, tz) => Math.atan2(tx - x, -(tz - z));
+  function cast() {
+    cs = kind === 'wide' ? 4211 : 977;
+    const L = LAY[kind], a = room.a, dj = DJ(), pts = [];
+    crowd = []; backstage = []; front = [];
+    const free = (x, z, g) => !pts.some(p => Math.hypot(p.x - x, (p.z - z) * .85) < g);
+    const inDJ = (x, z) => x > dj.x0 - .7 && z > dj.z0 - .8 && z < dj.z1 + .8;
+    // couples first, so they get room around them
+    const couples = kind === 'wide' ? [[-2.4, 12.5, 'spin'], [2.9, 15, 'bump'], [-1.2, 21, 'spin'], [3.6, 9.6, 'bump'], [-4.2, 17.5, 'bump'], [.8, 27, 'spin']]
+                                      : [[-1.5, 9, 'spin'], [1.6, 12.5, 'bump'], [-.6, 19, 'spin'], [1.8, 24, 'bump']];
+    for (const [cx, cz, type] of couples) {
+      if (type === 'spin') {
+        const A = person({ sex: 'm', x: cx - .42, z: cz, move: 'lead' }), Bp = person({ sex: 'f', cloth: 'dress', x: cx + .42, z: cz + .05, move: 'follow', off: A.off });
+        A.yaw = faceTo(A.x, A.z, Bp.x, Bp.z); Bp.yaw = faceTo(Bp.x, Bp.z, A.x, A.z); Bp.side = crand() < .5 ? 1 : -1;
+        crowd.push(A, Bp);
+      } else {
+        const yaw = crand() < .5 ? Math.PI + (crand() - .5) * .5 : (crand() - .5) * .6;
+        const A = person({ x: cx - .27, z: cz, move: 'bump', yaw }), Bp = person({ x: cx + .27, z: cz + .03, move: 'bump', yaw, off: A.off });
+        const toB = Math.cos(yaw) >= 0 ? 1 : -1; A.side = toB; Bp.side = -toB;
+        crowd.push(A, Bp);
+      }
+      pts.push({ x: cx, z: cz });
+    }
+    // the rest of the floor
+    const moves = ['groove', 'groove', 'snap', 'point', 'roll', 'clap', 'pump', 'shimmy', 'wave', 'groove', 'snap', 'point'];
+    let tries = 0;
+    while (crowd.length < L.count && tries++ < 5000) {
+      const z = lerp(L.z0, L.z1, Math.pow(crand(), .9)), x = lerp(L.fl[0] + .3, L.fl[1] - .3, crand());
+      if (inDJ(x, z) || !free(x, z, L.gap * (z > 24 ? .8 : 1))) continue;
+      pts.push({ x, z });
+      const r = crand(), cz = 17;
+      const yaw = r < .5 ? faceTo(x, z, x * .3, cz) + (crand() - .5) * .6 : r < .8 ? (crand() - .5) * 1.4 : (crand() < .5 ? 1 : -1) * (Math.PI / 2 + (crand() - .5) * .6);
+      crowd.push(person({ x, z, yaw, move: pick(moves), half: crand() < .12 }));
+    }
+    // the bar: patrons standing and perched, a bartender behind
+    const bx = -a + BAR.d;
+    for (const z of [16.2, 19.8, 21.5, 25.2]) { const p = person({ x: bx + .42, z, move: crand() < .5 ? 'drink' : 'talk' }); p.yaw = crand() < .6 ? faceTo(p.x, p.z, -a, z) : faceTo(p.x, p.z, 0, 17); p.look = (crand() - .5) * .8; crowd.push(p); }
+    for (const z of [17.4, 23.1]) { const p = person({ x: bx + .45, z, move: 'seated', yaw: Math.PI / 2 + (crand() - .5) * .8 }); p.cloth = p.cloth === 'dress' ? 'dress' : ''; crowd.push(p); }
+    backstage.push(person({ sex: 'm', hair: 'short', cloth: '', x: -a + .45, z: 18.6, move: 'bartend', yaw: Math.PI / 2 }));
+    backstage.push(person({ sex: 'f', hair: 'pony', cloth: '', x: -a + .45, z: 22.8, move: 'bartend', yaw: Math.PI / 2, off: 5 }));
+    // the DJ, up on the riser behind the decks
+    backstage.push(person({ sex: 'm', hair: 'afro', cloth: '', x: room.a - 2.15, z: 21.5, y0: dj.rise, move: 'dj', yaw: -Math.PI / 2 - .25 }));
+    // people standing by the walls, talking
+    for (const [x, z] of [[a - 1.4, 15.4], [a - 1.6, 15.9], [a - 1.2, 27.4], [-a + 1.3, 28.6], [-a + 1.7, 29.1]]) {
+      const p = person({ x, z, move: 'talk' }); crowd.push(p);
+    }
+    for (let i = crowd.length - 5; i < crowd.length; i += 2) if (crowd[i + 1]) { crowd[i].yaw = faceTo(crowd[i].x, crowd[i].z, crowd[i + 1].x, crowd[i + 1].z); crowd[i + 1].yaw = faceTo(crowd[i + 1].x, crowd[i + 1].z, crowd[i].x, crowd[i].z); }
+    // a few right in front of you, mostly with their backs to you, facing the floor
+    for (const [x, z] of L.near) crowd.push(person({ x, z, yaw: Math.PI + (x > 0 ? -.35 : .35) + (crand() - .5) * .3, move: pick(['groove', 'snap', 'clap', 'point']) }));
+    crowd.sort((p, q) => q.z - p.z);
+  }
+
+  // ---- layers that never move: walls, ceiling, trusses, neon; then the furniture ----
+  const flat = can(1, 1), fl = flat.getContext('2d');
+  const props = can(1, 1), pr = props.getContext('2d');
+  const beamC = can(1, 1), bm = beamC.getContext('2d'), beamMask = can(1, 1), bmk = beamMask.getContext('2d');
+  const fogC = can(1, 1), fg = fogC.getContext('2d');
+  const shadowSpr = can(1, 1), sd = shadowSpr.getContext('2d');
+  let FL = null, LAMPS = [], HEADS = [], fogMask = null;
+
+  function face(c, pts, near, farC) {
+    poly(c, pts);
+    const g = c.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]);
+    g.addColorStop(0, `rgb(${near})`); g.addColorStop(1, `rgb(${farC})`); c.fillStyle = g; c.fill();
+  }
+  function neonPath(c, pts, col, w = 1, close = false) {
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const [lw, al, blur] of [[9, .16, 26], [3.5, .45, 10], [1.4, 1, 0]]) {
+      c.strokeStyle = rgba(col, al); c.lineWidth = lw * w * rdpr; c.shadowColor = rgba(col, 1); c.shadowBlur = blur * rdpr;
+      c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (close) c.closePath(); c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawFlat() {
+    const { a, h, zb, zn } = room, c = fl, lw = Math.max(1, rdpr);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = `rgb(${ROOMC})`; c.fillRect(0, 0, RW, RH);
+    const quad = (A, B) => [A(zn), B(zn), B(zb), A(zb)];
+    face(c, quad(z => P(-a, h, z), z => P(a, h, z)), [5, 2, 7], [26, 12, 30]);           // ceiling
+    face(c, quad(z => P(-a, 0, z), z => P(a, 0, z)), [3, 1, 4], [20, 9, 22]);            // floor
+    face(c, quad(z => P(-a, 0, z), z => P(-a, h, z)), [8, 3, 11], [32, 14, 36]);         // left wall
+    face(c, quad(z => P(a, 0, z), z => P(a, h, z)), [8, 3, 11], [32, 14, 36]);           // right wall
+    const [bl, bt] = P(-a, h, zb), [br, bb] = P(a, 0, zb);
+    const bw = c.createLinearGradient(0, bt, 0, bb); bw.addColorStop(0, '#1e0c22'); bw.addColorStop(1, '#2e1232');
+    c.fillStyle = bw; c.fillRect(bl, bt, br - bl, bb - bt);
+    // ribbed wall panels: soft vertical seams receding
+    for (let z = 2; z < zb; z += 1.2) {
+      const al = .35 * (1 - haze(z));
+      for (const sx of [-a, a]) {
+        c.strokeStyle = `rgba(0,0,0,${al})`; c.lineWidth = lw; seg(c, P(sx, 0, z), P(sx, h, z));
+        c.strokeStyle = `rgba(120,70,130,${al * .25})`; seg(c, P(sx, 0, z + .08), P(sx, h, z + .08));
+      }
+    }
+    // up-lights washing the walls with colour
+    const washes = [[-a, 28.5, PINK], [-a, 33, VIOLET], [a, 14.6, TEAL], [a, 28.5, VIOLET], [a, 33, PINK], [-a, 12.5, TANG]];
+    for (const [xw, z, col] of washes) {
+      const k = 1 - haze(z);
+      for (let i = 0; i < 6; i++) {            // in thin slices, so the perspective holds across its width
+        const du = -1 + (i + .5) / 3; onWall(c, xw, z + du, 0);
+        c.save(); c.beginPath(); c.rect(-1 / 6 - .002, 0, 1 / 3 + .004, 3.6); c.clip();
+        c.translate(-du, 0); c.scale(.95, 3.3);
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+        g.addColorStop(0, rgba(col, .42 * k)); g.addColorStop(.35, rgba(col, .15 * k)); g.addColorStop(1, rgba(col, 0));
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore();
+      }
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      const [lx, ly] = P(xw * .985, .08, z); glow(c, col, lx, ly, F * .25 / z, .7 * k);
+    }
+    // the neon rail round the room at bar height, and its reflection in the glossy floor
+    const rail = 1.15;
+    const railPts = (y) => ({ L: [P(-a, y, 1), P(-a, y, zb)], B: [P(-a, y, zb), P(a, y, zb)], R: [P(a, y, zb), P(a, y, 1)] });
+    const up = railPts(rail), dn = railPts(-rail);
+    c.globalAlpha = .1; neonPath(c, dn.L, PINK, 1.6); neonPath(c, dn.B, GOLD, 1.6); neonPath(c, dn.R, TEAL, 1.6); c.globalAlpha = 1;
+    neonPath(c, up.L, PINK); neonPath(c, up.B, GOLD); neonPath(c, up.R, TEAL);
+    // ceiling: trusses (two chords and their lacing), the cans hanging under them
+    for (const z of TRUSS) {
+      const k = 1 - haze(z), y1 = h - .22, y2 = h - .5, x0 = -a + .3, x1 = a - .3;
+      c.strokeStyle = `rgba(150,120,160,${.5 * k})`; c.lineWidth = Math.max(1, F * .035 / z);
+      seg(c, P(x0, y1, z), P(x1, y1, z)); seg(c, P(x0, y2, z), P(x1, y2, z));
+      c.lineWidth = Math.max(.7, F * .015 / z); c.beginPath();
+      for (let x = x0, i = 0; x < x1 - .1; x += .32, i++) { const A = P(x, i & 1 ? y1 : y2, z), Bq = P(x + .32, i & 1 ? y2 : y1, z); c.moveTo(A[0], A[1]); c.lineTo(Bq[0], Bq[1]); }
+      c.stroke();
+      // hanging cords to the ceiling
+      for (const x of [x0 + .4, 0, x1 - .4]) seg(c, P(x, h, z), P(x, y1, z));
+    }
+    for (const L of LAMPS) {
+      const [X, Y] = P(L.x, L.y, L.z), u = F / L.z, k = 1 - haze(L.z);
+      c.fillStyle = `rgb(${mix([16, 10, 18], 1 - k)})`;
+      c.beginPath(); c.roundRect(X - .085 * u, Y - .2 * u, .17 * u, .22 * u, .03 * u); c.fill();
+      c.fillStyle = `rgba(120,90,130,${.6 * k})`; c.fillRect(X - .1 * u, Y - .24 * u, .2 * u, .03 * u);
+    }
+    for (const Hh of HEADS) {
+      const [X, Y] = P(Hh.x, Hh.y, Hh.z), u = F / Hh.z, k = 1 - haze(Hh.z);
+      c.fillStyle = `rgb(${mix([22, 14, 26], 1 - k)})`;
+      c.fillRect(X - .16 * u, Y - .34 * u, .32 * u, .08 * u);
+      c.beginPath(); c.roundRect(X - .12 * u, Y - .28 * u, .24 * u, .28 * u, .06 * u); c.fill();
+    }
+    // the dance floor's chrome edge
+    if (FL) {
+      c.strokeStyle = 'rgba(210,180,220,.35)'; c.lineWidth = Math.max(1, rdpr * 1.2);
+      const z0 = FL.zs, z1 = FL.ze;
+      c.beginPath(); for (const [p, q] of [[P(FL.x0, 0, z0), P(FL.x0, 0, z1)], [P(FL.x0, 0, z1), P(FL.x1, 0, z1)], [P(FL.x1, 0, z1), P(FL.x1, 0, z0)]]) { c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); } c.stroke();
     }
   }
 
-  function resize() { sizePend(); if (still) { pend.th = 0; ballEl.style.transform = ''; } else tiltLights(pend.th); sizeBall(); sizeSpecks(); drawBall(); drawSpecks(); }
+  // The bar's back shelf and sign go on the wall here too; the counter, stools, speakers
+  // and DJ booth go in the props layer, drawn after the bartender and DJ who stand behind them.
+  function drawBackBar() {
+    const c = fl, a = room.a, x0 = -a, { z0, z1 } = BAR;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    // mirror and amber backlight
+    const shelf = [P(x0 + .02, 1.35, z0 + .3), P(x0 + .02, 2.85, z0 + .3), P(x0 + .02, 2.85, z1 - .3), P(x0 + .02, 1.35, z1 - .3)];
+    c.save(); poly(c, shelf); c.fillStyle = 'rgba(255,150,70,.13)'; c.shadowColor = 'rgba(255,150,70,.5)'; c.shadowBlur = 24 * rdpr; c.fill(); c.restore();
+    let sdd = 11; const r2 = () => (sdd = sdd * 16807 % 2147483647) / 2147483647;
+    for (const y of [1.48, 2.12]) {
+      for (let z = z0 + .45; z < z1 - .45; z += .2 + r2() * .1) {
+        if (r2() < .15) { z += .15; continue; }
+        const bh = .19 + r2() * .15, bw = .07 + r2() * .04, k = haze(z), xb = x0 + .06;
+        const tint = r2() < .3 ? [70, 30, 20] : r2() < .5 ? [30, 50, 30] : [24, 10, 16];
+        const col = `rgba(${mix(tint, k * .6)},.95)`, nk = bw * .3, sh2 = bh * (.55 + r2() * .15);
+        poly(c, [P(xb, y, z), P(xb, y + sh2, z), P(xb, y + sh2, z + bw), P(xb, y, z + bw)]); c.fillStyle = col; c.fill();
+        poly(c, [P(xb, y + sh2, z + bw / 2 - nk / 2), P(xb, y + bh, z + bw / 2 - nk / 2), P(xb, y + bh, z + bw / 2 + nk / 2), P(xb, y + sh2, z + bw / 2 + nk / 2)]); c.fill();
+        // a glint of the backlight through the glass
+        c.fillStyle = `rgba(255,190,120,${.35 * (1 - k)})`; poly(c, [P(xb + .01, y + sh2 * .2, z + bw * .2), P(xb + .01, y + sh2 * .8, z + bw * .2), P(xb + .01, y + sh2 * .8, z + bw * .32), P(xb + .01, y + sh2 * .2, z + bw * .32)]); c.fill();
+      }
+      c.strokeStyle = 'rgba(255,200,140,.4)'; c.lineWidth = Math.max(1, rdpr); seg(c, P(x0 + .05, y, z0 + .3), P(x0 + .05, y, z1 - .3));
+    }
+    // a neon cocktail glass over the bar
+    const zc = (z0 + z1) / 2, k = 1 - haze(zc);
+    onWall(c, x0 + .02, zc, 3.55);
+    const ln = (pts) => pts;
+    const glass = [[-.42, .42], [.42, .42], [0, 0], [-.42, .42]], stem = [[0, 0], [0, -.42]], base = [[-.2, -.44], [.2, -.44]];
+    const strokeN = (pts, col) => {
+      for (const [lw, al, blur] of [[.09, .16, 24], [.04, .45, 9], [.016, 1, 0]]) {
+        c.strokeStyle = rgba(col, al * k); c.lineWidth = lw; c.shadowColor = rgba(col, 1); c.shadowBlur = blur * rdpr; c.lineCap = 'round'; c.lineJoin = 'round';
+        c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+      }
+    };
+    strokeN(glass, PINK); strokeN(stem, PINK); strokeN(base, PINK);
+    strokeN([[.05, .3], [.32, .62]], TEAL);
+    for (const [lw, al, blur] of [[.09, .16, 24], [.04, .45, 9], [.016, 1, 0]]) { c.strokeStyle = rgba(GOLD, al * k); c.lineWidth = lw; c.shadowColor = rgba(GOLD, 1); c.shadowBlur = blur * rdpr; c.beginPath(); c.arc(.2, .5, .07, 0, TAU); c.stroke(); }
+    c.shadowBlur = 0; c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  function drawProps() {
+    const c = pr, a = room.a, lw = Math.max(1, rdpr), dj = DJ();
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, RW, RH);
+    const fillQ = (pts, style) => { poly(c, pts); c.fillStyle = style; c.fill(); };
+    // bar counter
+    const x0 = -a, x1 = -a + BAR.d, { z0, z1, top } = BAR;
+    fillQ([P(x0, top, z0), P(x1 + .05, top, z0), P(x1 + .05, top, z1), P(x0, top, z1)], '#2c1624');
+    const fr = [P(x1, 0, z0), P(x1, top - .04, z0), P(x1, top - .04, z1), P(x1, 0, z1)];
+    const fgd = c.createLinearGradient(fr[0][0], 0, fr[3][0], 0); fgd.addColorStop(0, '#0e050c'); fgd.addColorStop(1, '#261024');
+    fillQ(fr, fgd);
+    // padded front: vertical tufts
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = lw;
+    for (let z = z0 + .5; z < z1; z += .5) seg(c, P(x1 + .002, .1, z), P(x1 + .002, top - .1, z));
+    fillQ([P(x0, 0, z0), P(x1, 0, z0), P(x1, top, z0), P(x0, top, z0)], '#0b0409');
+    for (const [y, al] of [[top - .02, .9], [.05, .55]]) {
+      const A = P(x1 + .06, y, z0), Bq = P(x1 + .06, y, z1);
+      c.save(); c.strokeStyle = `rgba(255,190,110,${al})`; c.lineWidth = 1.5 * rdpr; c.shadowColor = 'rgb(255,160,70)'; c.shadowBlur = 12 * rdpr; seg(c, A, Bq); c.restore();
+    }
+    // glasses on the counter
+    for (const z of [16.5, 18.1, 20.4, 24.2, 25.1]) {
+      const [X, Y] = P(x1 - .15, top, z), u = F / z;
+      c.fillStyle = 'rgba(255,220,180,.35)'; c.fillRect(X - .025 * u, Y - .12 * u, .05 * u, .12 * u);
+    }
+    // stools
+    for (const z of [17.4, 19.1, 23.1, 24.4]) {
+      const sx = x1 + .45, k = haze(z), col = `rgb(${mix([16, 8, 18], k * .7)})`, [bx0, by0] = P(sx, 0, z), [tx, ty] = P(sx, .74, z), w = F * .19 / z;
+      c.strokeStyle = col; c.lineWidth = Math.max(1, F * .04 / z); seg(c, [bx0, by0], [tx, ty]);
+      c.lineWidth = Math.max(1, F * .02 / z); seg(c, P(sx - .16, .3, z), P(sx + .16, .3, z));
+      c.fillStyle = col; c.beginPath(); c.ellipse(tx, ty, w, w * .3, 0, 0, TAU); c.fill();
+      c.fillStyle = `rgba(200,150,200,${.25 * (1 - k)})`; c.beginPath(); c.ellipse(tx, ty - w * .06, w * .85, w * .2, 0, Math.PI, TAU); c.fill();
+      c.lineWidth = Math.max(1, F * .03 / z); c.strokeStyle = col; seg(c, [bx0 - w * .6, by0], [bx0 + w * .6, by0]);
+    }
+    // speaker stacks
+    for (const z of SPK) {
+      const xs = a - 1, H = 2.4, k = haze(z);
+      fillQ([P(xs, 0, z), P(xs, H, z), P(xs, H, z + .9), P(xs, 0, z + .9)], `rgb(${mix([24, 12, 26], k * .5)})`);
+      const [lx, ty] = P(xs, H, z), [rx2, by] = P(a, 0, z);
+      c.fillStyle = `rgb(${mix([12, 6, 14], k * .5)})`; c.fillRect(lx, ty, rx2 - lx, by - ty);
+      c.strokeStyle = `rgba(150,110,160,${.3 * (1 - k)})`; c.lineWidth = lw; c.strokeRect(lx, ty, rx2 - lx, by - ty); seg(c, P(xs, 1.2, z), P(a, 1.2, z));
+      const cx = (lx + rx2) / 2, u = F / z;
+      for (const [y, r] of [[.6, .34], [1.75, .2], [2.13, .08]]) {
+        const cy = P(0, y, z)[1], g = c.createRadialGradient(cx, cy, 0, cx, cy, r * u);
+        g.addColorStop(0, '#2a1a2e'); g.addColorStop(.62, '#09040b'); g.addColorStop(1, '#1d1020');
+        c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r * u, 0, TAU); c.fill();
+        c.strokeStyle = `rgba(170,130,180,${.35 * (1 - k)})`; c.stroke();
+      }
+    }
+    // DJ riser and booth
+    const k = haze(21);
+    fillQ([P(dj.x0, dj.rise, dj.z0), P(dj.x1, dj.rise, dj.z0), P(dj.x1, dj.rise, dj.z1), P(dj.x0, dj.rise, dj.z1)], '#22101f');
+    fillQ([P(dj.x0, 0, dj.z0), P(dj.x0, dj.rise, dj.z0), P(dj.x0, dj.rise, dj.z1), P(dj.x0, 0, dj.z1)], '#160a15');
+    fillQ([P(dj.x0, 0, dj.z0), P(dj.x1, 0, dj.z0), P(dj.x1, dj.rise, dj.z0), P(dj.x0, dj.rise, dj.z0)], '#0e050d');
+    const T0 = [P(dj.tx0, dj.rise, dj.tz0), P(dj.tx0, dj.top, dj.tz0), P(dj.tx0, dj.top, dj.tz1), P(dj.tx0, dj.rise, dj.tz1)];
+    fillQ([P(dj.tx0, dj.rise, dj.tz0), P(dj.tx1, dj.rise, dj.tz0), P(dj.tx1, dj.top, dj.tz0), P(dj.tx0, dj.top, dj.tz0)], '#0c040b');
+    const tg = c.createLinearGradient(T0[0][0], 0, T0[3][0], 0); tg.addColorStop(0, '#13061a'); tg.addColorStop(1, '#2a1030'); fillQ(T0, tg);
+    fillQ([P(dj.tx0, dj.top, dj.tz0), P(dj.tx1, dj.top, dj.tz0), P(dj.tx1, dj.top, dj.tz1), P(dj.tx0, dj.top, dj.tz1)], '#1a0c1a');
+    // three stripes across the booth's front, 70s style
+    [PINK, GOLD, TEAL].forEach((col, i) => {
+      const y = dj.rise + .3 + i * .17;
+      c.save(); c.strokeStyle = rgba(col, .85); c.lineWidth = 2.2 * rdpr * (1 - k * .5); c.shadowColor = rgba(col, 1); c.shadowBlur = 10 * rdpr;
+      seg(c, P(dj.tx0 - .005, y, dj.tz0 + .15), P(dj.tx0 - .005, y, dj.tz1 - .15)); c.restore();
+    });
+    // decks on top
+    for (const z of [20.4, 22.6]) {
+      const [X, Y] = P(dj.tx0 + .32, dj.top, z), u = F / z;
+      c.fillStyle = '#060206'; c.beginPath(); c.ellipse(X, Y, .15 * u, .15 * u * (room.eye - dj.top) / z * 6, 0, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(200,170,210,.3)'; c.lineWidth = lw; c.stroke();
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  // ---- the dance floor: glass tiles lit from below, running light programs to the beat ----
+  function buildFloor() {
+    const L = LAY[kind], x0 = L.fl[0], x1 = L.fl[1], cols = Math.max(5, Math.round((x1 - x0) / 1.1)), T = (x1 - x0) / cols;
+    const ze = L.z1, zmin = Math.max(1.2, zFloor - T * 1.2), rows = Math.ceil((ze - zmin) / T), zs = ze - rows * T;
+    const tiles = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const xa = x0 + i * T, za = zs + j * T, g = .06 * T, n = .26 * T;
+      const q = (m) => [P(xa + m, 0, za + m), P(xa + T - m, 0, za + m), P(xa + T - m, 0, za + T - m), P(xa + m, 0, za + T - m)];
+      const ctr = P(xa + T / 2, 0, za + T / 2);
+      tiles.push({ i, j, o: q(g), k: haze(za + T / 2), z: za + T / 2, x: xa + T / 2, cx: ctr[0], cy: ctr[1], r: F * T * .52 / (za + T / 2), sy: room.eye / (za + T / 2) });
+    }
+    const cj = Math.round((10 - zs) / T - .5);
+    FL = { tiles, cols, rows, T, x0, x1, zs, ze, ci: (cols - 1) / 2, cj };
+    // lights in the ceiling
+    LAMPS = []; HEADS = [];
+    TRUSS.forEach((z, t) => { const n = Math.round((2 * room.a - 1.4) / 1.25); for (let i = 0; i <= n; i++) LAMPS.push({ x: -room.a + .7 + i * (2 * room.a - 1.4) / n, y: room.h - .72, z, i, t }); });
+    for (const [xf, z] of [[-.55, 11], [.55, 11], [-.25, 17], [.25, 17]]) HEADS.push({ x: xf * room.a, y: room.h - .55, z });
+  }
+  const PROGS = [
+    (t, b) => { const bi = Math.floor(b), on = ((t.i + t.j + bi) & 1) === 0, bar = Math.floor(b / 4);   // checkerboard flipping
+      return [PALS[(bar + (on ? 0 : 2)) % 5], on ? .35 + .65 * Math.exp(-3.2 * fract(b)) : .05]; },
+    (t, b) => { const f = fract(b), r = f * 8, d = Math.hypot(t.i - FL.ci, (t.j - FL.cj) * 1.1), ring = Math.exp(-(d - r) * (d - r) * .45) * (1 - f * .45);   // ripples from the middle
+      return [PALS[(Math.floor(b) + (d > r ? 3 : 0)) % 5], .13 + .87 * ring]; },
+    (t, b) => { const k = Math.floor(b * 2), dd = mod(k - t.j, FL.rows);   // rows chasing away from you
+      return [PALS[(Math.floor(t.i / 2) + Math.floor(b / 2)) % 5], .1 + .9 * Math.exp(-dd * .7)]; },
+    (t, b) => { const bi = Math.floor(b), r = hash(t.i, t.j, bi);   // random tiles flashing on each beat
+      return [PALS[Math.floor(hash(t.j, t.i, bi) * 5)], r < .3 ? .3 + .7 * Math.exp(-2.6 * fract(b)) : .04 + .06 * hash(t.i, t.j, 0)]; },
+  ];
+  function drawFloor(b) {
+    const ph = Math.floor(b / 16), cur = PROGS[ph % 4], prev = PROGS[(ph + 3) % 4], blend = ease(mod(b, 16) / 1.5);
+    rx.globalCompositeOperation = 'lighter';
+    for (const t of FL.tiles) {
+      let [c, l] = cur(t, b);
+      if (blend < 1) { const [c2, l2] = prev(t, b); c = c.map((v, i) => lerp(c2[i], v, blend)); l = lerp(l2, l, blend); }
+      const a = l * (1 - t.k * .9);
+      rx.fillStyle = rgba(c, .2 * a); poly(rx, t.o); rx.fill();
+      glow(rx, c, t.cx, t.cy, t.r, .95 * a, t.sy);
+    }
+    rx.globalCompositeOperation = 'source-over';
+  }
+
+  // ---- lights in the ceiling ----
+  function lampLevel(L, b) {
+    const bi = Math.floor(b), f = fract(b), bar = Math.floor(b / 4), env = Math.exp(-3 * f);
+    switch ((bar >> 1) % 3) {
+      case 0: return (L.i + bi) % 3 === 0 ? env : .06;
+      case 1: return (L.i & 1) === (bi & 1) ? env : .06;
+      default: return mod(bi, 4) === 0 ? env : .1 + .2 * env;
+    }
+  }
+  const lampColor = (L, b) => PALS[(L.t * 2 + (L.i & 1) + (Math.floor(b / 8))) % 5];
+  function headAim(i, b) {
+    const s = i & 1 ? 1 : -1, ph = TAU * b / 16, H = HEADS[i];
+    return [s * (1.2 + 2.4 * Math.sin(ph + (i >> 1) * .9)) * room.a / 8, H.z + 7 + 4.5 * Math.sin(2 * ph + (i >> 1) * 1.3)];
+  }
+  const headColor = (i, b) => PALS[(Math.floor(b / 8) + i * 2) % 5];
+
+  function drawLampReflections(b) {
+    rx.globalCompositeOperation = 'lighter';
+    for (const L of LAMPS) {
+      const lv = lampLevel(L, b); if (lv < .1) continue;
+      const [X, Y] = P(L.x, -L.y, L.z), u = F / L.z, k = haze(L.z);
+      if (Y > RH + 40) continue;
+      glow(rx, lampColor(L, b), X, Y, .5 * u, .32 * lv * (1 - k), 4);
+    }
+    for (let i = 0; i < HEADS.length; i++) {
+      const [x, z] = headAim(i, b), [X, Y] = P(x, 0, z), r = F * 1.05 / z, col = headColor(i, b), pulse = .8 + .2 * Math.exp(-3 * fract(b));
+      glow(rx, col, X, Y, r, .5 * pulse * (1 - haze(z) * .5), room.eye / z * 1.25);
+      glow(rx, [255, 255, 255], X, Y, r * .45, .1 * pulse, room.eye / z * 1.25);
+    }
+    rx.globalCompositeOperation = 'source-over';
+  }
+
+  function beam(g, S, T, wS, wT, col, a0, a1) {
+    const dx = T[0] - S[0], dy = T[1] - S[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+    const gr = g.createLinearGradient(S[0], S[1], T[0], T[1]); gr.addColorStop(0, rgba(col, a0)); gr.addColorStop(1, rgba(col, a1));
+    g.fillStyle = gr;
+    for (const f of [1, .45]) {
+      g.beginPath(); g.moveTo(S[0] + nx * wS * f, S[1] + ny * wS * f); g.lineTo(T[0] + nx * wT * f, T[1] + ny * wT * f);
+      g.lineTo(T[0] - nx * wT * f, T[1] - ny * wT * f); g.lineTo(S[0] - nx * wS * f, S[1] - ny * wS * f); g.closePath(); g.fill();
+    }
+  }
+  function drawBeams(b, t) {
+    const g = bm, W = beamC.width, H = beamC.height;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+    g.setTransform(W / RW, 0, 0, H / RH, 0, 0); g.globalCompositeOperation = 'lighter';
+    const pulse = .78 + .22 * Math.exp(-3 * fract(b));
+    // moving heads sweeping the floor
+    for (let i = 0; i < HEADS.length; i++) {
+      const Hh = HEADS[i], [x, z] = headAim(i, b), S = P(Hh.x, Hh.y - .1, Hh.z), T = P(x, 0, z);
+      beam(g, S, T, F * .05 / Hh.z, F * .8 / z, headColor(i, b), .32 * pulse, .07 * pulse);
+    }
+    // short cones under the cans
+    for (const L of LAMPS) {
+      const lv = lampLevel(L, b); if (lv < .22) continue;
+      const S = P(L.x, L.y - .05, L.z), T = P(L.x, L.y - 1.9, L.z);
+      beam(g, S, T, F * .07 / L.z, F * .55 / L.z, lampColor(L, b), .26 * lv, 0);
+    }
+    // pin spots from the front corners onto the big ball
+    const br = ballEl.offsetWidth * .46 * rdpr;
+    for (const [sx, col] of [[-1, PINK], [1, TEAL]]) beam(g, [VX + sx * RW * .62, -RH * .08], [VX + sx * br * .2, VY], br * .05, br * .55, col, .05, .1);
+    // smoke texture in the light
+    if (beamMask.width !== W || beamMask.height !== H) { beamMask.width = W; beamMask.height = H; }
+    bmk.clearRect(0, 0, W, H); tileTex(bmk, NOISE_BEAM, W * .55, t * W * .02, -t * H * .012, W, H);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(beamMask, 0, 0);
+    rx.globalCompositeOperation = 'lighter'; rx.drawImage(beamC, 0, 0, RW, RH); rx.globalCompositeOperation = 'source-over';
+  }
+  function drawLamps(b) {
+    rx.globalCompositeOperation = 'lighter';
+    for (const L of LAMPS) {
+      const lv = lampLevel(L, b), [X, Y] = P(L.x, L.y, L.z), u = F / L.z, k = haze(L.z), col = lampColor(L, b);
+      glow(rx, col, X, Y + .02 * u, .38 * u, (.25 + .75 * lv) * (1 - k * .6));
+      glow(rx, [255, 245, 240], X, Y + .01 * u, .1 * u, lv * .9 * (1 - k * .5));
+    }
+    for (let i = 0; i < HEADS.length; i++) {
+      const Hh = HEADS[i], [X, Y] = P(Hh.x, Hh.y - .1, Hh.z), u = F / Hh.z;
+      glow(rx, headColor(i, b), X, Y, .45 * u, .9); glow(rx, [255, 255, 255], X, Y, .12 * u, .9);
+    }
+    rx.globalCompositeOperation = 'source-over';
+  }
+
+  // ---- things that pulse with the music: the DJ's wall, the speakers, the desk ----
+  function drawDJWall(b) {
+    const a = room.a, f = fract(b), bi = Math.floor(b);
+    rx.globalCompositeOperation = 'lighter'; rx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const z = 19.6 + i * .52, k = haze(z), col = PALS[(i + Math.floor(b / 4)) % 5];
+      const lv = .35 + .65 * (mod(bi, 8) === i ? Math.exp(-2.5 * f) : 0) + .25 * Math.exp(-3 * f);
+      const A = P(a - .03, .75, z), Bq = P(a - .03, 3.4, z);
+      rx.strokeStyle = rgba(col, .18 * lv * (1 - k)); rx.lineWidth = F * .14 / z; seg(rx, A, Bq);
+      rx.strokeStyle = rgba(col, .7 * lv * (1 - k)); rx.lineWidth = Math.max(1, F * .03 / z); seg(rx, A, Bq);
+    }
+    rx.globalCompositeOperation = 'source-over';
+  }
+  function drawPulses(b) {
+    const a = room.a, f = fract(b), kick = Math.exp(-7 * f);
+    for (const z of SPK) {
+      const [lx] = P(a - 1, 0, z), [rx2] = P(a, 0, z), cx = (lx + rx2) / 2, u = F / z;
+      for (const [y, r] of [[.6, .2]]) {
+        const cy = P(0, y, z)[1];
+        rx.fillStyle = `rgba(60,40,70,${.5 + .4 * kick})`; rx.beginPath(); rx.arc(cx, cy, r * u * (1 + .12 * kick), 0, TAU); rx.fill();
+        rx.fillStyle = '#050205'; rx.beginPath(); rx.arc(cx, cy, r * .35 * u, 0, TAU); rx.fill();
+      }
+    }
+    // mixer meters on the DJ desk
+    const dj = DJ(), lvl = [.6 + .4 * kick, .5 + .5 * Math.exp(-5 * mod(b + .5, 1))];
+    for (let m = 0; m < 2; m++) for (let s = 0; s < 6; s++) {
+      if (s / 6 > lvl[m]) continue;
+      const [X, Y] = P(dj.tx0 + .12, dj.top + .005, 21.35 + m * .2 + s * .0), u = F / 21.5;
+      rx.fillStyle = s > 4 ? 'rgba(255,79,168,.95)' : s > 2 ? 'rgba(255,197,82,.95)' : 'rgba(63,227,207,.95)';
+      rx.fillRect(X - .01 * u + m * .06 * u, Y - (s * .022 + .02) * u, .035 * u, .014 * u);
+    }
+  }
+
+  // ---- people on screen ----
+  function lightOn(x, z, b) {     // how strongly a sweeping spot falls on this spot, and its colour
+    let best = 0, col = null;
+    for (let i = 0; i < HEADS.length; i++) {
+      const [bx, bz] = headAim(i, b), d = Math.hypot(bx - x, (bz - z) * .9), l = Math.exp(-d * d / 1.1);
+      if (l > best) { best = l; col = headColor(i, b); }
+    }
+    return [best, col];
+  }
+  function drawPerson(ctx, d, b, dt, opts = {}) {
+    const J = solveDancer(d, b, dt), path = buildBody(d, J), k = opts.k ?? haze(d.z);
+    const [lit, lcol] = lightOn(d.x, d.z, b);
+    const fy = J.floor[1], fx0 = J.floor[0];
+    if (!opts.noFloor) {
+      // reflection in the glossy floor: the silhouette mirrored about where it stands
+      const ht = 1.8 * J.pel.s;
+      ctx.save(); ctx.setTransform(1, 0, 0, -1, 0, 2 * fy);
+      const g = ctx.createLinearGradient(0, fy, 0, fy - ht * .55); g.addColorStop(0, `rgba(3,1,5,${.42 * (1 - k)})`); g.addColorStop(1, 'rgba(3,1,5,0)');
+      ctx.fillStyle = g; ctx.fill(path); ctx.restore();
+      // contact shadow
+      const sr = .5 * J.pel.s;
+      ctx.globalAlpha = .55 * (1 - k); ctx.drawImage(shadowSpr, fx0 - sr, fy - sr * .28, sr * 2, sr * .56); ctx.globalAlpha = 1;
+    }
+    // rim light from behind (the haze glowing round the far end, or a spot passing over)
+    const dx0 = VX - J.pel.X, dy0 = VY - J.pel.Y, dl0 = Math.hypot(dx0, dy0) || 1, dx = dx0 / dl0 * .6, dy = dy0 / dl0 * .6 - .8, dl = Math.hypot(dx, dy), rp = clamp(J.pel.s * .011, .9 * rdpr, 2 * rdpr);
+    const rimCol = lit > .15 ? lcol : d.rim, rimA = clamp((.32 + .6 * lit) * (1 - k * .8), 0, 1);
+    ctx.save(); ctx.translate(dx / dl * rp, dy / dl * rp); ctx.fillStyle = rgba(rimCol, rimA); ctx.fill(path); ctx.restore();
+    // the body
+    const base = [3, 1, 5].map((v, i) => v + ([30, 13, 34][i] - v) * k * .55);
+    const body = lit > .05 ? base.map((v, i) => v + (lcol[i] * .3 - v) * lit * .5) : base;
+    ctx.fillStyle = `rgb(${body.map(Math.round)})`; ctx.fill(path);
+    return J;
+  }
+
+  // ---- haze and the final grade ----
+  function drawFog(t, b) {
+    const W = fogC.width, H = fogC.height;
+    fg.globalCompositeOperation = 'source-over'; fg.clearRect(0, 0, W, H);
+    fg.globalAlpha = .85; tileTex(fg, fogTex, W * .75, t * W * .013, H * .2 + t * H * .004, W, H);
+    fg.globalAlpha = .55; tileTex(fg, fogTex, W * 1.3, -t * W * .008, -t * H * .003, W, H);
+    fg.globalAlpha = 1; fg.globalCompositeOperation = 'destination-in'; fg.fillStyle = fogMask; fg.fillRect(0, 0, W, H);
+    rx.globalCompositeOperation = 'lighter'; rx.globalAlpha = .24 + .05 * Math.exp(-3 * fract(b)); rx.drawImage(fogC, 0, 0, RW, RH);
+    rx.globalAlpha = 1; rx.globalCompositeOperation = 'source-over';
+  }
+  const overlay = can(1, 1), ov = overlay.getContext('2d');
+  function drawOverlay() {
+    overlay.width = RW; overlay.height = RH;
+    const vg = ov.createRadialGradient(VX, RH * .5, Math.min(RW, RH) * .3, VX, RH * .5, Math.hypot(RW, RH) * .62);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.72)');
+    ov.fillStyle = vg; ov.fillRect(0, 0, RW, RH);
+    // shadow sprite
+    shadowSpr.width = 64; shadowSpr.height = 64;
+    const sg = sd.createRadialGradient(32, 32, 0, 32, 32, 32); sg.addColorStop(0, 'rgba(0,0,0,1)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    sd.fillStyle = sg; sd.fillRect(0, 0, 64, 64);
+    // where the haze hangs: thickest at the far end, around head height
+    const W = fogC.width, H = fogC.height, vy = VY / RH * H;
+    fogMask = fg.createLinearGradient(0, 0, 0, H);
+    fogMask.addColorStop(0, 'rgba(0,0,0,.08)'); fogMask.addColorStop(clamp(vy / H - .18, .05, .9), 'rgba(0,0,0,.45)');
+    fogMask.addColorStop(clamp(vy / H + .06, .1, .95), 'rgba(0,0,0,1)'); fogMask.addColorStop(1, 'rgba(0,0,0,.2)');
+  }
+
+  function sizeRoom() {
+    rdpr = lowQ ? 1 : Math.min(1.5, devicePixelRatio || 1);
+    const w = hero.clientWidth, h = hero.clientHeight, k = w > h ? 'wide' : 'tall', L = LAY[k];
+    room.a = L.a;
+    RW = rc.width = Math.round(w * rdpr); RH = rc.height = Math.round(h * rdpr);
+    flat.width = props.width = RW; flat.height = props.height = RH;
+    beamC.width = Math.round(RW / 3); beamC.height = Math.round(RH / 3); fogC.width = RW >> 2; fogC.height = RH >> 2;
+    VX = RW / 2; VY = (ballEl.offsetTop + ballEl.offsetHeight / 2) * rdpr;
+    F = L.fk * RW * room.zb / (2 * room.a);
+    zFloor = F * room.eye / Math.max(1, RH - VY);
+    const changed = k !== kind; kind = k;
+    buildFloor();
+    if (changed) { hang(k); cast(); }
+    drawOverlay(); drawFlat(); drawBackBar(); drawProps();
+  }
+
+  // If this device is struggling, drop to a lighter version (fewer pixels, no drifting haze).
+  let lastB = 0, lowQ = false, ema = 16, lastWall = 0;
+  function drawRoom(t) {
+    frameNo++;
+    const now = performance.now();
+    if (lastWall && now - lastWall < 200) { ema += (now - lastWall - ema) * .05; if (!lowQ && frameNo > 120 && ema > 30) { lowQ = true; sizeRoom(); } }
+    lastWall = now;
+    const b = t * BPM / 60, dt = clamp(b - lastB, 0, .2) * 60 / BPM; lastB = b;
+    rx.setTransform(1, 0, 0, 1, 0, 0);
+    rx.drawImage(flat, 0, 0);
+    drawFloor(b);
+    drawLampReflections(b);
+    drawDJWall(b);
+    for (const d of backstage) drawPerson(rx, d, b, dt, { noFloor: d.move === 'bartend' });
+    rx.drawImage(props, 0, 0);
+    drawPulses(b);
+    for (const fb of [...far].sort((p, q) => q.z - p.z)) drawFarBall(fb);
+    for (const d of crowd) drawPerson(rx, d, b, dt);
+    if (!lowQ) drawFog(t, b);
+    drawBeams(b, t);
+    drawLamps(b);
+    glow(rx, [150, 50, 140], VX, VY, Math.max(RW, RH) * .5, .12);
+    rx.drawImage(overlay, 0, 0);
+  }
+
+  function resize() { sizePend(); if (still) { pend.th = 0; ballEl.style.transform = ''; } else tiltLights(pend.th); sizeBall(); sizeRoom(); drawBall(); drawRoom(clock); }
   addEventListener('resize', resize);
   resize();
   let visible = true;
@@ -467,10 +1446,10 @@ dialog button:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
   if (!still) {
     let last = performance.now();
     const tick = now => {
-      const dt = Math.min(64, now - last); last = now;
+      const dt = Math.min(64, now - last); last = now; clock += dt / 1000;
       rot += dt * (2 * Math.PI / 48000); // one turn every 48 seconds
-      stepPend(dt / 1000);
-      if (visible) { drawBall(); drawSpecks(); }
+      stepPend(dt / 1000); stepFar(dt / 1000);
+      if (visible) { drawBall(); drawRoom(clock); }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
